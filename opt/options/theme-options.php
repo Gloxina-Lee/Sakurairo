@@ -37,29 +37,6 @@ $prefix = 'iro_options';
     'menu_slug'  => 'iro_options',
   ) );
 
-  Sakurairo_CSF::createSection($prefix, array(
-    'title' => __('Hello!','sakurairo_csf'),
-    'icon'        => 'fa fa-podcast',
-    'fields'      => array(
-
-      array(
-        'type'    => 'heading',
-        'content' => __('Thank you to everyone who supports us!','sakurairo_csf'),
-      ),
-
-      array(
-        'type'    => 'content',
-        'content' => __('<a href="https://afdian.com/a/mamori"><img alt="afdian" height="50" src="https://s.nmxc.ltd/sakurairo_vision/@3.0/readme/afdian.webp"></a><a href="https://liberapay.com/furina/donate"><img alt="liberapay" height="50" src="https://s.nmxc.ltd/sakurairo_vision/@3.0/readme/liberapay.webp"></a><a href="https://app.unifans.io/c/somekawahitomi"><img alt="unifans" height="50" src="https://s.nmxc.ltd/sakurairo_vision/@3.0/readme/unifans.webp"></a>','sakurairo_csf'),
-      ),
-
-      array(
-        'type'    => 'content',
-        'content' => __('<img src="https://fuukei-api.nyat.icu/api/sponsors"  alt="Sponsor" width="100%" height="100%" />','sakurairo_csf'),
-      ),
-
-    )
-  ) );
-
   Sakurairo_CSF::createSection( $prefix, array(
     'id'    => 'preliminary',
     'title' => __('Preliminary Options','sakurairo_csf'),
@@ -4038,63 +4015,9 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'type'    => 'content',
-        'content' => __('<img src="https://s.nmxc.ltd/sakurairo_vision/@3.0/series/headlogo.webp"  alt="Theme Information" />','sakurairo_csf'),
-      ),
-
-      array(
         'type'    => 'submessage',
         'style'   => 'normal',
-        'content' => sprintf(__('Theme Sakurairo Version %s | Internal Version %s | <a href="https://github.com/mirai-mamori/Sakurairo">Project Address</a>','sakurairo_csf'), IRO_VERSION, INT_VERSION), 
-      ),
-
-      array(
-        'type'    => 'subheading',
-        'content' => __('Update Related','sakurairo_csf'),
-      ),
-
-      array(
-        'id'          => 'iro_update_source',
-        'type'        => 'image_select',
-        'title' => __('Theme Update Source','sakurairo_csf'),
-        'options'     => array(
-          'github'  => $vision_resource_basepath . 'options/update_source_github.webp',
-          'upyun'  => $vision_resource_basepath . 'options/update_source_wafpro.webp',
-          'official_building'  => $vision_resource_basepath . 'options/update_source_iro.webp',
-        ),
-        'desc' => __('If you are using a server set up in mainland China, please use the Upyun source or the official theme source as your theme update source','sakurairo_csf'),
-        'default'     => 'github'
-      ),
-
-      array(
-        'id' => 'channel_validate_value',
-        'type' => 'text',
-        'title' => __('Theme Update Test Channel Disclaimer','sakurairo_csf'),
-        'dependency' => array(
-          array( 'core_library_basepath', '==', 'true', '', 'true' ),
-          array( 'shared_library_basepath', '==', 'true' ),
-          array( 'iro_update_source', '==', 'official_building' ),
-        ),
-        'desc' => __('Please copy the text in quotes after <strong>ensure that you have carefully understood the risks associated with participating in the test and are willing to assume all consequences at your own risk</strong> (including but not limited to possible data loss) into the options text box <strong> "I agree and am willing to bear all unexpected consequences"</strong>','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'iro_update_channel',
-        'type' => 'radio',
-        'title' => __('Theme Update Channel','sakurairo_csf'),
-        'dependency' => array(
-          array( 'channel_validate_value', '==', 'I agree and am willing to bear all unexpected consequences' ),
-          array( 'core_library_basepath', '==', 'true', '', 'true' ),
-          array( 'shared_library_basepath', '==', 'true' ),
-          array( 'iro_update_source', '==', 'official_building' ),
-        ),
-        'desc' => __('You can toggle the update channel here to participate in the testing of the new version','sakurairo_csf'),
-        'options' => array(
-          'stable' => __('Stable Channel','sakurairo_csf'),
-          'beta' => __('Beta Channel','sakurairo_csf'),
-          'preview' => __('Preview Channel','sakurairo_csf'),
-        ),
-        'default' => 'stable'
+        'content' => sprintf('Theme Sakurairo Version %s | Internal Version %s', IRO_VERSION, INT_VERSION),
       ),
 
       array(
@@ -4148,36 +4071,6 @@ $prefix = 'iro_options';
 
       array(
         'type' => 'subheading',
-        'content' => __('Theme Contributors','sakurairo_csf'),
-      ),
-
-      array(
-        'type'    => 'content',
-        'content' => __('<img src="https://fuukei-api.nyat.icu/api/contributors" alt="Theme Contributors" width="100%" height="100%" />','sakurairo_csf'),
-      ),
-
-      array(
-        'type' => 'subheading',
-        'content' => __('Privacy information','sakurairo_csf'),
-      ),
-
-      array(
-        'type'    => 'content',
-        'content' => __('<p>The theme respects your privacy</p>
-        <p>However, when you use a service provider pre-populated by the theme to provide relevant services in mainland China, the service provider may collect data about your visitors and compile statistics</p>
-        <p>You can reduce the amount of information sent to third parties by localising the theme-related resources, which are pre-configured with options for you to modify</p>','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'send_theme_version',
-        'type' => 'switcher',
-        'title' => __('Send Theme Version to Fuukei','sakurairo_csf'),
-        'label' => __('The theme will only send time and version information to Fuukei officials and the data will be cleaned regularly and used only to count version updates.','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'type' => 'subheading',
         'content' => __('Reference Information','sakurairo_csf'),
       ),
 
@@ -4195,13 +4088,7 @@ $prefix = 'iro_options';
       array(
         'type'    => 'content',
         'content' => __('<p>Options Framework Relies on the Codestar Open Source <a href="https://github.com/Codestar/codestar-framework">Codestar Framework</a> Project</p>
-        <p>Update Function Relies on YahnisElsts Open Source <a href="https://github.com/YahnisElsts/plugin-update-checker">Plugin Update Checker</a> Project</p>
         <p>Visual Editor Related Functions Relies on Themeum Open Source <a href="https://github.com/themeum/kirki">Kirki</a> Project</p>','sakurairo_csf'),
-      ),
-
-      array(
-        'type'    => 'content',
-        'content' => __('<img src="https://img.shields.io/github/v/release/mirai-mamori/Sakurairo.svg?style=flat-square"  alt="Theme latest version" style="border-radius: 3px;" />  <img src="https://img.shields.io/github/release-date/mirai-mamori/Sakurairo?style=flat-square"  alt="Theme latest version release date" style="border-radius: 3px;" />  <img src="https://data.jsdelivr.com/v1/package/gh/mirai-mamori/Sakurairo/badge"  alt="Theme CDN resource access" style="border-radius: 3px;" />','sakurairo_csf'),
       ),
 
     )
