@@ -170,24 +170,7 @@ function showMedalDetails(medal) {
             </div>
             <div class="modal-medal-next-level">${nextLevel || ''}</div>
         `;    } else if (medalLevel === 'gold') {
-            let text = 'Maximum level reached';
-            switch (_iro.language) {
-                case "zh_CN":
-                    text = "已达到最高等级";
-                    break;
-                case "zh_TW":
-                    text = "已達最高等級";
-                    break;
-                case "ja":
-                    text = "最大レベルに到達";
-                    break;
-                case "fr":
-                    text = "Niveau maximum atteint";
-                    break;
-                default:
-                    text = 'Maximum level reached';
-                    break;
-            }
+            let text = _iro.language === "zh_CN" ? "已达到最高等级" : "Maximum level reached";
         progressContainer.innerHTML = `
             <div class="modal-medal-max-level">${text}</div>
         `;

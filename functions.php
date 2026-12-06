@@ -222,18 +222,12 @@ function i18n_templates_name ($translated_name, $original_name) {
     $template_names = array(
         'Friendly Links Template' => array(
             'zh_CN' => '友情链接模板',
-            'zh_TW' => '友情連結模板',
-            'ja'    => 'フレンドリーリンクテンプレート',
         ),
         'Bangumi Template' => array(
             'zh_CN' => '追番模板',
-            'zh_TW' => '追番模板',
-            'ja'    => 'バンガミテンプレート',
         ),
         'Archive Template' => array(
             'zh_CN' => '归档模板',
-            'zh_TW' => '歸檔模板',
-            'ja'    => 'アーカイブページテンプレート',
         ),
     );
     
@@ -1081,31 +1075,6 @@ function comment_mail_notify($comment_id)
         
         // 多语言支持
         switch ($locale) {
-            case 'zh_TW':
-                $subject = '你在 [' . get_option("blogname") . '] 的留言有了回應';
-                $notification_title = '評論回覆通知';
-                $dear = '親愛的';
-                $new_reply = '您有一條來自';
-                $new_reply_2 = '的回覆';
-                $your_comment = '您在文章《';
-                $your_comment_2 = '》上發表的評論：';
-                $reply_to_you = '給您的回覆：';
-                $view_complete = '查看完整對話';
-                $auto_notify = '此郵件由系統自動發送，請勿直接回覆';
-                break;
-            case 'ja':
-            case 'ja_JP':
-                $subject = '[' . get_option("blogname") . '] のコメントに返信がありました';
-                $notification_title = 'コメント返信通知';
-                $dear = '尊敬する';
-                $new_reply = 'からの新しい返信があります';
-                $new_reply_2 = '';
-                $your_comment = '記事「';
-                $your_comment_2 = '」へのあなたのコメント：';
-                $reply_to_you = 'さんからの返信：';
-                $view_complete = '完全な会話を見る';
-                $auto_notify = 'このメールはシステムによって自動的に送信されたものです。直接返信しないでください';
-                break;
             case 'en_US':
             case 'en_GB':
                 $subject = 'New Reply to Your Comment on [' . get_option("blogname") . ']';
@@ -2119,11 +2088,7 @@ function register_shortcodes() {
         if (empty($key)) {
             // 多语言支持
             $lang = get_user_locale();
-            if ($lang == 'zh_TW') {
-                return '<div class="steam-error">需在Steam模板設置填寫Steam API KEY</div>';
-            } elseif ($lang == 'ja') {
-                return '<div class="steam-error">SteamテンプレートでSteam API KEYを設定してください</div>';
-            } elseif ($lang == 'en_US') {
+            if ($lang == 'en_US' || strpos($lang, 'en_') === 0) {
                 return '<div class="steam-error">Please fill in Steam API KEY in Steam template settings</div>';
             } else {
                 return '<div class="steam-error">需在Steam模板设置填写Steam API KEY</div>';
@@ -2153,44 +2118,30 @@ function register_shortcodes() {
             $status_text = [
                 'offline' => [
                     'zh_CN' => '离线',
-                    'zh_TW' => '離線',
-                    'ja' => 'オフライン',
                     'en_US' => 'Offline'
                 ],
                 'online' => [
                     'zh_CN' => '在线',
-                    'zh_TW' => '在線',
-                    'ja' => 'オンライン',
                     'en_US' => 'Online'
                 ],
                 'away' => [
                     'zh_CN' => '离开',
-                    'zh_TW' => '離開',
-                    'ja' => '退席中',
                     'en_US' => 'Away'
                 ],
                 'unknown' => [
                     'zh_CN' => '未知状态，请提交issue',
-                    'zh_TW' => '未知狀態，請提交issue',
-                    'ja' => '不明なステータス、issueを提出してください',
                     'en_US' => 'Unknown status, please submit an issue'
                 ],
                 'playing' => [
                     'zh_CN' => '正在玩',
-                    'zh_TW' => '正在玩',
-                    'ja' => 'プレイ中',
                     'en_US' => 'Playing'
                 ],
                 'last_online' => [
                     'zh_CN' => '上次在线',
-                    'zh_TW' => '上次在線',
-                    'ja' => '最終オンライン',
                     'en_US' => 'Last online'
                 ],
                 'error' => [
                     'zh_CN' => 'ID填写错误，请检验',
-                    'zh_TW' => 'ID填寫錯誤，請檢驗',
-                    'ja' => 'IDが間違っています、確認してください',
                     'en_US' => 'ID error, please check'
                 ]
             ];

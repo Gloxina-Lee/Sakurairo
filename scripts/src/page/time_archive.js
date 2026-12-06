@@ -12,19 +12,10 @@ class Timeline {
         const htmlLang = (document.documentElement.lang || '').toLowerCase();
         // console.log('Detected HTML lang:', htmlLang);
         
-        // 支持更多中文变体
+        // 支持简体中文和英语
         const zhVariants = ['zh-hans', 'zh-cn', 'zh', 'zh-hans-cn'];
-        const twVariants = ['zh-hant', 'zh-tw', 'zh-hant-tw'];
-        
-        // 更新语言匹配逻辑
         if (zhVariants.some(variant => htmlLang.includes(variant))) {
             this.currentLang = 'zh-CN';
-        } else if (twVariants.some(variant => htmlLang.includes(variant))) {
-            this.currentLang = 'zh-TW';
-        } else if (htmlLang.startsWith('ja')) {
-            this.currentLang = 'ja';
-        } else if (htmlLang.startsWith('fr')) {
-            this.currentLang = 'fr';
         } else {
             this.currentLang = 'en';
         }
@@ -219,20 +210,6 @@ class Timeline {
                 comments: '条',
                 month: '月'
             },
-            'zh-TW': {
-                yearOverview: '年度總覽',
-                categoryOverview: '分類總覽',
-                articleCount: '投稿數',
-                articles: '文章',
-                shuoshuo: '說說',
-                readCount: '閱讀量',
-                times: '次',
-                wordCount: '字數',
-                characters: '字',
-                commentCount: '評論數',
-                comments: '條',
-                month: '月'
-            },
             'en': {
                 yearOverview: 'Year Overview',
                 categoryOverview: 'Category Overview',
@@ -244,34 +221,6 @@ class Timeline {
                 wordCount: 'Words',
                 characters: 'chars',
                 commentCount: 'Comments',
-                comments: '',
-                month: ''
-            },
-            'ja': {
-                yearOverview: '年間概要',
-                categoryOverview: 'カテゴリ概要',
-                articleCount: '投稿数',
-                articles: '記事',
-                shuoshuo: 'つぶやき',
-                readCount: '閲覧数',
-                times: '回',
-                wordCount: '文字数',
-                characters: '字',
-                commentCount: 'コメント数',
-                comments: '件',
-                month: '月'
-            },    
-            'fr': {
-                yearOverview: 'Aperçu annuel',
-                categoryOverview: 'Aperçu des catégories',
-                articleCount: 'Articles',
-                articles: 'Articles',
-                shuoshuo: 'Shuoshuo',
-                readCount: 'Vues',
-                times: 'fois',
-                wordCount: 'Mots',
-                characters: 'caractères',
-                commentCount: 'Commentaires',
                 comments: '',
                 month: ''
             }

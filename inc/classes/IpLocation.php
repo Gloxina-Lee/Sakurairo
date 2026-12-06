@@ -41,14 +41,8 @@ class IpLocation
 
         // IP-API支持的语言
         $languages = array(
-            'fr' => 'fr',
             'en' => 'en',
-            'zh_CN' => 'zh-CN',
-            'de' => 'de',
-            'es' => 'es',
-            'pt_BR' => 'pt-BR',
-            'ja' => 'ja',
-            'ru' => 'ru'
+            'zh_CN' => 'zh-CN'
         );
 
         // 获取WordPress语言用于本地化

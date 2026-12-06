@@ -29,68 +29,34 @@ function i18n_form() {
             refresh_captcha: '刷新验证码'
         },
 
-        // 繁体中文
-        'zh_TW': {
-            // 按钮文本
-            submitting: '提交中...',
-
-            // 常规错误提示
-            server_error: '伺服器錯誤：',
-            connection_error: '連接錯誤，請稍後重試',
-            timeout_error: '請求超時，請稍後重試',
-
-            // 验证错误提示
-            invalid_url: '請輸入有效的網站地址',
-            invalid_email: '請輸入有效的郵箱地址',
-            security_error: '安全驗證失敗，請刷新頁面後重試',
-
-            // 验证码相关
-            captcha_load_error: '驗證碼加載失敗，請刷新重試',
-            refresh_captcha: '刷新驗證碼'
-        },
-
-        // 日语
-        'ja': {
-            // 按钮文本
-            submitting: '送信中...',
-
-            // 常规错误提示
-            server_error: 'サーバーエラー：',
-            connection_error: '接続エラー、後でもう一度お試しください',
-            timeout_error: 'リクエストがタイムアウトしました、後でもう一度お試しください',
-
-            // 验证错误提示
-            invalid_url: '有効なURLを入力してください',
-            invalid_email: '有効なメールアドレスを入力してください',
-            security_error: 'セキュリティ検証に失敗しました、ページを更新して再試行してください',
-
-            // 验证码相关
-            captcha_load_error: '認証コードの読み込みに失敗しました、更新して再試行してください',
-            refresh_captcha: '認証コードを更新'
+        // English
+        'en': {
+            submitting: 'Submitting...',
+            server_error: 'Server error: ',
+            connection_error: 'Connection error, please try again later',
+            timeout_error: 'Request timed out, please try again later',
+            invalid_url: 'Please enter a valid website URL',
+            invalid_email: 'Please enter a valid email address',
+            security_error: 'Security verification failed, please refresh and try again',
+            captcha_load_error: 'Failed to load captcha, please refresh',
+            refresh_captcha: 'Refresh captcha'
         }
     };
 
     // 获取页面语言，默认简体中文
     let currentLang = 'zh_CN';
     try {
-        // 优先从全局变量获取
         if (_iro.language) {
             currentLang = _iro.language;
-        }
-        // 从HTML标签获取
-        else if (document.documentElement.lang) {
-            let htmlLang = document.documentElement.lang;
-            currentLang = htmlLang.replace(/-/g, '_');
+        } else if (document.documentElement.lang) {
+            currentLang = document.documentElement.lang.replace(/-/g, '_');
         }
     } catch (e) {
         // 出错时使用默认语言
     }
 
-    let validLangs = ['zh_CN', 'zh_TW', 'ja'];
-    let lang = validLangs.includes(currentLang) ? currentLang : 'zh_CN';
-    let i18n = sakura_links[lang] || sakura_links['zh_CN'];
-
-    return i18n;
+    let lang = currentLang.startsWith('en') ? 'en' : 'zh_CN';
+    return sakura_links[lang];
 }
 
 // 全局初始化函数，支持PJAX环境
