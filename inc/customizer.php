@@ -75,7 +75,7 @@ $allowed_params = [
 	'iro_subkey'        // key的子键
 ];
 
-$vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/');
+$vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/');
 
 // 分组和设置项部分
 // 分组：每个分组至少包含 id、title、description、所属面板 panel
@@ -2111,20 +2111,6 @@ $sections = [
 						'value_pattern' => '$ !important',
 					),
 				),
-			],
-			[
-				'type'     => 'select',
-				'settings' => 'smilies_list',
-				'iro_key'  => 'smilies_list',
-				'label'    => esc_html__( 'Comment Area Emoticon', 'Sakurairo_C' ),
-				'description' => esc_html__( 'Please go to the backend to configure your custom emoticon pack', 'Sakurairo_C' ),
-				'multiple'    => 0,
-				'choices'     => [
-					'bilibili'   => __('BiliBili Emoticon Pack','Sakurairo_C'),
-					'tieba'   => __('Baidu Tieba Emoticon Pack','Sakurairo_C'),
-					'yanwenzi' => __('Emoji','Sakurairo_C'),
-					'custom' => __('Customized Emoticon Pack','Sakurairo_C'),
-				],
 			],
 			[
 				'type'     => 'custom',

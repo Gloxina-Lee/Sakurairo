@@ -20,7 +20,7 @@ array(
   "EDIT" => __("Action Edit (only displays while user has sufficient permissions)","sakurairo_csf"),
 ));
 
-$vision_resource_basepath = get_option('iro_options')['vision_resource_basepath'] ?? 'https://s.nmxc.ltd/sakurairo_vision/@3.0/';
+$vision_resource_basepath = get_option('iro_options')['vision_resource_basepath'] ?? 'https://cdn.gloxina.com/sakurairo_vision/';
 
 $prefix = 'iro_options';
 
@@ -2837,11 +2837,10 @@ $prefix = 'iro_options';
 		'type' => 'image_select',
 		'title' => __('Bangumi Template Source', 'sakurairo_csf'),
 		'options' => array(
-			'bilibili' => $vision_resource_basepath . 'options/bangumi_tep_bili.webp',
 			'myanimelist' => $vision_resource_basepath . 'options/bangumi_tep_mal.webp',
       'bangumi' => $vision_resource_basepath . 'options/bangumi_tep_bgm.webp'
 		),
-		'default' => 'bilibili'
+		'default' => 'bangumi'
 	  ),
 
 	    array(
@@ -2865,24 +2864,6 @@ $prefix = 'iro_options';
 		    ),
 		    'default' => '1'
 	    ),
-
-      array(
-        'id' => 'bilibili_id',
-        'type' => 'text',
-        'title' => __('Bilibili Account UID','sakurairo_csf'),
-        'desc' => __('Fill in your account ID, e.g. https://space.bilibili.com/13972644/, just the number part "13972644"','sakurairo_csf'),
-        'dependency' => array( 'bangumi_source', '==', 'bilibili', '', 'true' ),
-        'default' => '13972644'
-      ),
-
-      array(
-        'id' => 'bilibili_cookie',
-        'type' => 'text',
-        'title' => __('Bilibili Account Cookies','sakurairo_csf'),
-        'desc' => __('Fill in your account cookies, F12 to open your browser web panel, go to your bilibili homepage to get cookies. If left empty, it will not show the progress of catching up bangumis','sakurairo_csf'),
-        'dependency' => array( 'bangumi_source', '==', 'bilibili', '', 'true' ),
-        'default' => 'LIVE_BUVID='
-      ),
 
       array(
         'id' => 'bangumi_id',
@@ -2957,60 +2938,6 @@ $prefix = 'iro_options';
         ),
         'default'     => 'ASC'
       ),
-      
-      array(
-        'type' => 'subheading',
-        'content' => __('SteamLibrary Template Settings','sakurairo_csf'),
-      ),
-      
-      array(
-        'id' => 'steam_id',
-        'type' => 'text',
-        'title' => __('Steam Account 64ID','sakurairo_csf'),
-        'desc' => __('Fill in your account 64ID, e.g. https://steamcommunity.com/profiles/76561199029689067/, just the number part "76561199029689067"','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'steam_key',
-        'type' => 'text',
-        'title' => __('Steam API Key','sakurairo_csf'),
-        'desc' => __('Apply at https://steamcommunity.com/dev/apikey','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'steam_covercdn',
-        'type' => 'select',
-        'title' => __('Game Cover CDN','sakurairo_csf'),
-        'desc' => __('Select based on your user region','sakurairo_csf'),
-        'options' => array(
-          'steamchina' => __('Steam China','sakurairo_csf'),
-          'steamakamai'  => __('Steam akamai','sakurairo_csf'),
-          'steamfastly'  => __('Steam fastly','sakurairo_csf'),
-          'steamcloudflare'  => __('Steam cloudflare','sakurairo_csf'),
-        ),
-        'default'     => 'steamakamai'
-      ),
-
-      array(
-        'id' => 'steam_store',
-        'type' => 'select',
-        'title' => __('Game Store Link','sakurairo_csf'),
-        'desc' => __('Select the game store link to jump to','sakurairo_csf'),
-        'options' => array(
-          'steam' => __('Steam','sakurairo_csf'),
-          'xiaoheihe'  => __('XiaoHeiHe','sakurairo_csf'),
-          'steamdb'  => __('SteamDB','sakurairo_csf'),
-        ),
-        'default'     => 'steam'
-      ),
-
-      array(
-        'id' => 'steam_cache',
-        'type' => 'switcher',
-        'title' => __('Use cached or pre-set responses','sakurairo_csf'),
-        'desc' => __('If the following content is empty, it will be automatically updated on first visit.','sakurairo_csf'),
-        'default' => false,
-      ),
 
     )
   ) );
@@ -3073,89 +3000,6 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id'       => 'smilies_list',
-        'type'     => 'button_set',
-        'title' => __('Comment Area Emoticon','sakurairo_csf'),
-        'desc' => __('Select the emoticons to be displayed in the comment area input box. Uncheck all to turn off the comment input box emoticon function.','sakurairo_csf'),
-        'multiple' => true,
-        'options'  => array(
-          'bilibili'   => __('BiliBili Emoticon Pack','sakurairo_csf'),
-          'tieba'   => __('Baidu Tieba Emoticon Pack','sakurairo_csf'),
-          'yanwenzi' => __('Emoji','sakurairo_csf'),
-          'custom' => __('Customized Emoticon Pack','sakurairo_csf'),
-        ),
-        'default'  => array( 'bilibili', 'tieba', 'yanwenzi' )
-      ),
-
-      array(
-        'id'         => 'smilies_name',
-        'type'       => 'text',
-        'title' => __('Customized Emoticon Column Name','sakurairo_csf'),
-        'desc' => __('It is recommended to enter less than 4 Chinese characters in length to avoid causing compatibility issues on mobile terminals.','sakurairo_csf'),
-        'dependency' => array( 'smilies_list', 'any', 'custom', '', 'true' ),
-        'default' => 'custom'
-      ),
-    
-      array(
-        'id'         => 'smilies_dir',
-        'type'       => 'text',
-        'title' => __('Path To Custom Expression','sakurairo_csf'),
-        'desc' => __('Click <a href="./admin.php?update_custom_smilies=true" target="_blank">here</a> updating emoticon list. Specific usage reference: <a href="https://docs.fuukei.org/Sakurairo/Pages/#%E8%AF%84%E8%AE%BA%E7%9B%B8%E5%85%B3%E8%AE%BE%E7%BD%AE" target="_blank">Comment related settings</a>','sakurairo_csf'),
-        'dependency' => array( 'smilies_list', 'any', 'custom', '', 'true' ),
-      ),
-
-      array(
-        'id'         => 'smilies_proxy',
-        'type'       => 'text',
-        'title' => __('Custom Emoticon Proxy Address','sakurairo_csf'),
-        'desc' => __('Fill in the CDN address of the emoticon image. If left blank, the CDN proxy function will not be enabled.','sakurairo_csf'),
-        'dependency' => array( 
-                              array('smilies_list', 'any', 'custom', '', 'true' ),
-                              array('smilies_dir', '!=', '', '', 'true'),
-                            ),
-      ),
-
-      array(
-        'id' => 'comment_useragent',
-        'type' => 'switcher',
-        'title' => __('Page Comment Area UA Info','sakurairo_csf'),
-        'label' => __('When enabled, the page comment area will display the user’s browser, operating system information','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'id' => 'comment_location',
-        'type' => 'switcher',
-        'title' => __('Page Comment Area Location Information','sakurairo_csf'),
-        'label' => __('When enabled, the page comment area will show the user’s location information','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'id' => 'show_location_in_manage',
-        'type' => 'switcher',
-        'title' => __('Management Page Displays Location Information', 'sakurairo_csf'),
-        'label' => __('When enabled, the commenter\'s IP geographical location information will be displayed on the comment management page', 'sakurairo_csf'),
-        'default' => true
-      ),
-
-      array(
-        'id' => 'save_location',
-        'type' => 'switcher',
-        'title' => __('Location Information Persistence','sakurairo_csf'),
-        'label' => __('When enabled, the commenter\'s IP geographical location information will be stored in the database','sakurairo_csf'),
-        'default' => true
-      ),
-
-      array(
-        'id' => 'comment_private_message',
-        'type' => 'switcher',
-        'title' => __('Private Comment Function','sakurairo_csf'),
-        'label' => __('When enabled, users are allowed to set their comments to be invisible to others','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
         'id' => 'comment_captcha_select',
         'type' => 'select',
         'title' => __('Page Comment Area Captcha','sakurairo_csf'),
@@ -3166,110 +3010,6 @@ $prefix = 'iro_options';
           'turnstile' => __('Cloudflare Turnstile',"sakurairo_csf")
         ),
         'default' => 'iro_captcha',
-      ),
-
-      array(
-        'id' => 'qq_avatar_link',
-        'type' => 'select',
-        'title' => __('QQ Avatar Link Encryption','sakurairo_csf'),
-        'options' => array(
-          'off' => __('Off','sakurairo_csf'),
-          'type_1' => __('Redirect (low security)','sakurairo_csf'),
-          'type_2' => __('Get avatar data in the backend (medium security)','sakurairo_csf'),
-          'type_3' => __('Parse avatar interface in the backend (high security, slow)','sakurairo_csf'),
-        ),
-        'default' => 'off'
-      ),
-
-      array(
-        'id' => 'img_upload_api',
-        'type' => 'select',
-        'title' => __('Page Comment Area Upload Image Interface','sakurairo_csf'),
-        'options' => array(
-          'off' => __('Off','sakurairo_csf'),
-          'imgur'  => 'Imgur (https://imgur.com)',
-          'smms'  => 'SM.MS (https://sm.ms)',
-          'chevereto'  => 'Chevereto (https://chevereto.com)',
-          'lsky'  =>  'Lsky Pro (https://www.lsky.pro)',
-        ),
-        'default'     => 'off'
-      ),
-
-      array(
-        'id' => 'img_upload_max_size',
-        'type' => 'slider',
-        'title' => __('Maximum image upload size', 'sakurairo_csf'),
-        'step' => '1',
-        'min' => '1',
-        'max' => '10',
-        'unit' => 'MB',
-        'default' => '5'
-      ),
-
-      array(
-        'id' => 'imgur_client_id',
-        'type' => 'text',
-        'title' => __('Imgur Client ID','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '==', 'imgur', '', 'true' ),
-        'desc' => __('Fill in Client ID here, to register please visit https://api.imgur.com/oauth2/addclient','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'imgur_upload_image_proxy',
-        'type' => 'text',
-        'title' => __('Imgur Upload Proxy','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '==', 'imgur', '', 'true' ),
-        'desc' => __('The proxy used by the backend when uploading images to Imgur. You can refer to the tutorial: https://2heng.xin/2018/06/06/javascript-upload-images-with-imgur-api/','sakurairo_csf'),
-        'default' => 'https://api.imgur.com/3/image/'
-      ),
-
-      array(
-        'id' => 'smms_client_id',
-        'type' => 'text',
-        'title' => __('SM.MS Secret Token','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '==', 'smms', '', 'true' ),
-        'desc' => __('Fill in your Key here, to get it please visit https://sm.ms/home/apitoken','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'chevereto_api_key',
-        'type' => 'text',
-        'title' => __('Chevereto API v1 Key','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '==', 'chevereto', '', 'true' ),
-        'desc' => __('Fill in the Key here, to get please visit your Chevereto home page address/dashboard/settings/api','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'cheverto_url',
-        'type' => 'text',
-        'title' => __('Chevereto Address','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '==', 'chevereto', '', 'true' ),
-        'desc' => __('Your Chevereto home page address. Please note that there is no "/" at the end, e.g. https://your.cherverto.com','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'lsky_api_key',
-        'type' => 'text',
-        'title' => __('Lsky Pro v1 Token','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '==', 'lsky', '', 'true' ),
-        'desc' => __('Fill in the Token here, Please note that there is no "Bearer " at first, to get please visit your Lsky Pro home page address/api','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'lsky_url',
-        'type' => 'text',
-        'title' => __('Lsky Pro Address','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '==', 'lsky', '', 'true' ),
-        'desc' => __('Your Lsky Pro home page address. Please note that there is no "/" at the end, e.g. https://your.lskypro.com','sakurairo_csf'),
-      ),
-      
-      array(
-        'id' => 'comment_image_proxy',
-        'type' => 'text',
-        'title' => __('Comment Image Proxy','sakurairo_csf'),
-        'desc' => __('Proxy for the image displayed on the frontend','sakurairo_csf'),
-        'dependency' => array( 'img_upload_api', '!=', 'off', '', 'true' ),
-        'default' => 'https://images.weserv.nl/?url='
       ),
 
       array(
@@ -3482,204 +3222,6 @@ $prefix = 'iro_options';
 
     )
   ) );
-
-  Sakurairo_CSF::createSection( $prefix, array(
-    'parent' => 'others', 
-    'title' => __('ChatGPT Options','sakurairo_csf'),
-    'icon' => 'fas fa-atom',
-    'fields' => array(
-
-      array(
-        'type' => 'submessage',
-        'style' => 'info',
-        'content' => __('You can click <a href="https://docs.fuukei.org/Sakurairo/Others/#ChatGPT%E8%AE%BE%E7%BD%AE">here</a> to learn how to set the options on this page','sakurairo_csf'),
-      ),
-
-      array(
-        'type'    => 'content',
-        'content' => __('<img src="https://s.nmxc.ltd/sakurairo_vision/@3.0/options/postchat.webp" width="25%" height="25%"/>','sakurairo_csf'),
-      ),
-
-      array(
-        'type'     => 'callback',
-        'function' =>   function (){
-          ?>
-          <div>
-           <h5><?=__("Reset to API providers' default options","sakurairo_csf")?></h5>
-           <div class="chatgpt_config_defaults">
-           <button data-name="postchat">
-           <?=__("PostChat","sakurairo_csf")?>
-           </button>
-           <button data-name="openai">
-           <?=__("OpenAI","sakurairo_csf")?>
-           </button>
-          </div>
-           <script>
-        const defaults = {
-          postchat:{
-            chatgpt_endpoint:"https://ai.tianli0.top/v1/chat/completions",
-            chatgpt_model:"tianli"
-          },
-          openai:{
-            chatgpt_endpoint:"https://api.openai.com/v1/chat/completions",
-            chatgpt_model:"gpt-4o-mini",
-          }
-            }
-        document.querySelector(".chatgpt_config_defaults").addEventListener('click',(e)=>{
-          if(e.target.tagName === "BUTTON"){
-            const name = e.target.dataset.name
-
-            const def = defaults[name]
-            if(!def)return
-            e.preventDefault()
-            e.stopPropagation()
-            try {
-            for(const key in def){
-            document.querySelector(`input[name="iro_options[${key}]"]`).value = def[key]
-            }
-            alert('<?=__("Reset successfully","sakurairo_csf")?>')
-
-            } catch (error) {
-          alert("<?=__("Failed to reset","sakurairo_csf")?>" )
-          console.error(error)
-            }
-          }
-        })
-           </script> 
-         </div>
-          <?php
-         },
-      ),
-
-      array(
-        'id' => 'chatgpt_endpoint',
-        'type' => 'text',
-        'title' => __('ChatGPT Base URL','sakurairo_csf'),
-        'desc' => __('Fill in the ChatGPT Base URL','sakurairo_csf'),
-        'default' => 'https://api.openai.com/v1/chat/completions'
-      ),
-
-      array(
-        'id' => 'chatgpt_access_token',
-        'type' => 'text',
-        'title' => __('ChatGPT API keys','sakurairo_csf'),
-        'desc' => __('Fill in Your ChatGPT API keys, please refer to <a href="https://platform.openai.com/account/api-keys">OpenAI Website</a> for further information.','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'chatgpt_max_tokens',
-        'type' => 'slider',
-        'title' => __('ChatGPT Max Tokens', 'sakurairo_csf'),
-        'desc' => __('Maximum number of words to be sent per segment', 'sakurairo_csf'),
-        'step' => '100',
-        'min' => '1000',
-        'max' => '32700',
-        'default' => '7000'
-      ),
-
-      array(
-        'id' => 'chatgpt_model',
-        'type' => 'text',
-        'title' => __('ChatGPT Model','sakurairo_csf'),
-        'descr' => __('Only models support Chat Completion API can be used. The default is "gpt-4o-mini. View https://platform.openai.com/docs/models/overview for further info.','sakurairo_csf'),
-        "default" => "gpt-4o-mini"
-      ),
-      array(
-        'id' => 'chatgpt_api_request_timeout',
-        'type' => 'slider',
-        'title' => __('ChatGPT API Request Timeout', 'sakurairo_csf'),
-        'desc' => __('The maximum time to wait for a response from the AI service. Increase if you experience frequent "request timed out" errors.', 'sakurairo_csf'),
-        'step' => '1',
-        'min' => '5',
-        'max' => '360',
-        'default' => '30'
-      ),
-      array(
-        'id' => 'chatgpt_auto_article_summarize',
-        'type' => 'switcher',
-        'title' => __('ChatGPT Auto Article Summarize','sakurairo_csf'),
-        'label' => __('After turning on, title and context of your articles will be automatically sent to ChatGPT to generate excerpts when you save your articles.','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'type'    => 'content',
-        'content'=> __('Each update of your post will trigger a request to generate a summary. Due to current API limitations, if your article exceeds 4097 Token, the system will only send the unexceeded portion to generate a summary','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'chatgpt_exclude_ids',
-        'type' => 'text',
-        'title' => __('Article IDs that do not Require ChatGPT Summarize','sakurairo_csf'),
-        'desc' => __('Those articles will never be sent to ChatGPT for excerpt generation. Split each id with a ",".','sakurairo_csf'),
-        'default'     => ''
-      ),
-
-      array(
-        'id' => 'chatgpt_init_prompt',
-        'type' => 'textarea',
-        'title' => __('ChatGPT Article Summarize Init Prompt','sakurairo_csf'),
-        'desc' => __('Init Prompt instructs AI how to generate summaries for your articles. Init Prompt will be passed to ChatGPT as "system" role','sakurairo_csf'),
-        'default' => '请以作者的身份，以激发好奇吸引阅读为目的，结合文章核心观点来提取的文章中最吸引人的内容，为以下文章编写一个用词精炼简短、110字以内、与文章语言一致的引言。'
-      ),
-
-      array(
-        'id' => 'chatgpt_annotations_prompt',
-        'type' => 'textarea',
-        'title' => __('ChatGPT Article Annotations Init Prompt','sakurairo_csf'),
-        'desc' => __('Init Prompt instructs AI how to generate annotations for your articles. Init Prompt will be passed to ChatGPT as "system" role','sakurairo_csf'),
-        'default' => "分析以下文章正文内容(排除标题及引语类文本)，用最认真的态度和较为严格的识别标准筛选出专业术语、复杂概念、事件、社会热点、网络黑话烂梗热词、晦涩难懂、与文章语言不同的名词，并根据文章主要语言提供对应语言的简短解释。若文章出现与“事件”，“热点”，“介绍”等具有提示上下文功能的含义的名词时，请务必用最高优先级在前后查找符合要求的名词。名词选取时需要排除日常常用的名词、非著名人物的人名。仅返回JSON格式，格式为：{\"术语1\":\"解释1\", \"术语2\":\"解释2\", ...}。注意不要出现在原文中并没有出现的名词，生成的名词越多越好：\n\n",
-      ),
-
-      array(
-        'type'     => 'callback',
-        'function' =>   function (){
-          ?>
-          <div>
-           <h5><?=__("ChatGPT API self test","sakurairo_csf")?></h5>
-           <label for="chatgpt_post_id">post_id: </label>
-           <input type="text" id="chatgpt_post_id" value="" required pattern="\d+"/>
-           <button>
-           <?=__("TEST","sakurairo_csf")?>
-           </button>
-           <br>
-           <label><?=__("Results: ","sakurairo_csf")?></label>
-           <p id="chatgpt_result"></p>
-           <script>
-             /**@type {HTMLInputElement} */
-             const input = document.querySelector("#chatgpt_post_id");
-             input.nextElementSibling.addEventListener('click',async (e)=>{
-               e.stopPropagation()
-               e.preventDefault()
-               const btn = e.currentTarget
-               try{
-                 btn.disabled = true
-                 if(input.checkValidity()){
-                 chatgpt_result.innerHTML = "<?=__("Waiting for response...","sakurairo_csf")?>"
-                 const resp = await fetch(`/wp-json/sakura/v1/chatgpt?post_id=${input.value}`,{
-                   headers:{'X-WP-Nonce':"<?=wp_create_nonce( 'wp_rest' )?>"}
-                 })
-                 const data = await resp.text()
-               try{
-                 chatgpt_result.textContent = JSON.stringify(JSON.parse(data),null,2)
-               }catch{
-                 chatgpt_result.innerHTML = data.replaceAll(/\\u[\da-f]{4}/gi,(m)=>String.fromCharCode(parseInt(m.slice(2),16)))
-               }
-               }else{
-                 chatgpt_result.textContent = "<?=__("Malformed post_id: ","sakurairo_csf")?>"+input.validationMessage
-               }
-               }finally{
-                 btn.disabled = false
-               }
-             })
-           </script> 
-         </div>
-          <?php
-         },
-      ),
-      
-      )
-    ) );
 
   Sakurairo_CSF::createSection( $prefix, array(
     'parent' => 'others', 
@@ -4065,8 +3607,8 @@ $prefix = 'iro_options';
         'id' => 'vision_resource_basepath',
         'type' => 'text',
         'title' => __('Vision Resource Basepath','sakurairo_csf'),
-        'desc' => __('This link directory structure needs to be consistent with the <a href="https://github.com/Fuukei/Sakurairo_Vision">Sakurairo Vision</a> repositories officially provided by fuukei, otherwise some resources 404 may appear. The image source officially provided by <a href="https://waf.pro/">WAFPRO</a> is adopted by default.','sakurairo_csf'),
-        'default' => "https://s.nmxc.ltd/sakurairo_vision/@3.0/"
+        'desc' => __('This link directory structure needs to be consistent with the <a href="https://github.com/Fuukei/Sakurairo_Vision">Sakurairo Vision</a> repository, otherwise some resources 404 may appear.','sakurairo_csf'),
+        'default' => "https://cdn.gloxina.com/sakurairo_vision/"
       ),
 
       array(

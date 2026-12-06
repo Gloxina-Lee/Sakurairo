@@ -230,21 +230,6 @@ function i18n_templates_name ($translated_name, $original_name) {
             'zh_TW' => '追番模板',
             'ja'    => 'バンガミテンプレート',
         ),
-        'Bilibili FavList Template' => array(
-            'zh_CN' => 'Bilibili 收藏模板',
-            'zh_TW' => 'Bilibili 收藏模板',
-            'ja'    => 'Bilibili お気に入りテンプレート',
-        ),
-        'Bilibili FollowVideos Template' => array(
-            'zh_CN' => 'Bilibili 追剧模板',
-            'zh_TW' => 'Bilibili 追劇模板',
-            'ja'    => 'Bilibili フォロービデオテンプレート',
-        ),
-        'Steam Library Template' => array(
-            'zh_CN' => 'Steam 库模板',
-            'zh_TW' => 'Steam 庫模板',
-            'ja'    => 'Steamライブラリテンプレート',
-        ),
         'Archive Template' => array(
             'zh_CN' => '归档模板',
             'zh_TW' => '歸檔模板',
@@ -623,15 +608,6 @@ require get_template_directory() . '/inc/api.php';
  */
 require get_template_directory() . '/inc/template-tags.php';
 
-/**
- * 初始化Bilibili收藏夹缓存定时任务
- */
-add_action('init', function() {
-    if (class_exists('Sakura\API\BilibiliFavListCron')) {
-        Sakura\API\BilibiliFavListCron::init();
-    }
-});
-
 // 加载缓存设置页
 
 require get_template_directory() . '/inc/cache_settings.php';
@@ -697,29 +673,14 @@ if (!function_exists('akina_comment_format')) {
                                     <h4 class="author">
                                         <a href="<?php comment_author_url(); ?>" target="_blank" rel="nofollow"><?php echo get_avatar($comment->comment_author_email, 24, '', get_comment_author()); ?>
                                             <span class="bb-comment isauthor" title="<?php _e('Author', 'sakurairo'); ?>"><?php _e('Blogger', 'sakurairo'); /*博主*/?></span>
-                                            <?php comment_author(); ?><?php echo get_author_class($comment->comment_author_email, $comment->user_id); ?>
+                                            <?php comment_author(); ?>
                                         </a>
                                     </h4>
                                 </div>
                                 <?php comment_reply_link(array_merge($args, array('depth' => $depth, 'max_depth' => $args['max_depth']))); ?>
                                 <div class="right">
-                                    <div class="info"><time datetime="<?php comment_date('Y-m-d'); ?>"><?php echo poi_time_since(strtotime($comment->comment_date), true); //comment_date(get_option('date_format'));  
-                                                ?></time><?= siren_get_useragent($comment->comment_agent); ?><?php echo mobile_get_useragent_icon($comment->comment_agent); ?>&nbsp;<?php if (iro_opt('comment_location')) {
-                                                        _e('Location', 'sakurairo'); /*来自*/?>: <?php echo \Sakura\API\IpLocationParse::getIpLocationByCommentId($comment->comment_ID);
-                                                    } ?>
-                                    <?php if (current_user_can('manage_options') and (wp_is_mobile() == false)) {
-                                        $comment_ID = $comment->comment_ID;
-                                        $i_private = get_comment_meta($comment_ID, '_private', true);
-                                        $flag = null;
-                                        $flag .= ' <i class="fa-regular fa-snowflake"></i> <a href="javascript:;" data-actionp="' . esc_attr('set_private&_ajax_nonce=' . wp_create_nonce('siren_private_' . $comment_ID)) . '" data-idp="' . absint(get_comment_id()) . '" data-noncep="' . esc_attr(wp_create_nonce('siren_private_' . $comment_ID)) . '" id="sp" class="sm">' . __("Private", "sakurairo") . ': <span class="has_set_private">';
-                                        if (!empty($i_private)) {
-                                            $flag .= __("Yes", "sakurairo") . ' <i class="fa-solid fa-lock"></i>';
-                                        } else {
-                                            $flag .= __("No", "sakurairo") . ' <i class="fa-solid fa-lock-open"></i>';
-                                        }
-                                        $flag .= '</span></a>';
-                                        $flag .= edit_comment_link('<i class="fa-solid fa-pen-to-square"></i> ' . __("Edit", "mashiro"), ' <span style="color:rgba(0,0,0,.35)">', '</span>');
-                                        echo $flag;
+                                    <div class="info"><time datetime="<?php comment_date('Y-m-d'); ?>"><?php echo poi_time_since(strtotime($comment->comment_date), true); ?></time><?php if (current_user_can('manage_options') && !wp_is_mobile()) {
+                                        echo edit_comment_link('<i class="fa-solid fa-pen-to-square"></i> ' . __("Edit", "mashiro"), ' <span style="color:rgba(0,0,0,.35)">', '</span>');
                                     } ?></div>
                                 </div>
                             </section>
@@ -734,36 +695,6 @@ if (!function_exists('akina_comment_format')) {
             <hr>
         <?php
     }
-}
-
-/**
- * 获取访客VIP样式
- */
-function get_author_class($comment_author_email, $user_id)
-{
-    global $wpdb;
-    // 安全修复：用 prepare 参数化查询防止 SQL 注入
-    // 性能优化：用 COUNT(*) + get_var 替代 get_results + count（语义完全等价）
-    $author_count = (int) $wpdb->get_var(
-        $wpdb->prepare(
-            "SELECT COUNT(*) FROM $wpdb->comments WHERE comment_author_email = %s",
-            $comment_author_email
-        )
-    );
-    # 等级梯度
-    $lv_array = [0, 5, 10, 20, 40, 80, 160];
-    $Lv = 0;
-    foreach ($lv_array as $key => $value) {
-        if ($value >= $author_count)
-            break;
-        $Lv = $key;
-        if (user_can($user_id, 'administrator')) {
-            $Lv = 6;
-        }
-    }
-
-    // $Lv = $author_count < 5 ? 0 : ($author_count < 10 ? 1 : ($author_count < 20 ? 2 : ($author_count < 40 ? 3 : ($author_count < 80 ? 4 : ($author_count < 160 ? 5 : 6)))));
-    echo "<span class=\"showGrade{$Lv}\" title=\"Lv{$Lv}\"><img alt=\"level_img\" src=\"" . iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/') . "comment_level/level_{$Lv}.svg\" style=\"height: 1.5em; max-height: 1.5em; display: inline-block;\"></span>";
 }
 
 /**
@@ -941,65 +872,6 @@ function gravatar_cn(string $url): string
 if (iro_opt('gravatar_proxy')) {
     add_filter('get_avatar_url', 'gravatar_cn', 4);
 }
-
-/*
- * 检查主题版本号，并在更新主题后执行设置选项值的更新
- */
-function visual_resource_updates($specified_version, $option_name, $new_value)
-{
-    $theme = wp_get_theme();
-    $current_version = $theme->get('Version');
-
-    // Check if the function has already been triggered
-    $function_triggered = get_transient('visual_resource_updates_triggered20');
-    if ($function_triggered) {
-        return; // Function has already been triggered, do nothing
-    }
-
-    if (version_compare($current_version, $specified_version, '>')) {
-        $option_value = iro_opt($option_name);
-        if (empty($option_value)) {
-            $option_value = "https://s.nmxc.ltd/sakurairo_vision/@3.0/";
-        } else if (strpos($option_value, '@') === false || substr($option_value, strpos($option_value, '@') + 1) !== $new_value) {
-            $option_value = preg_replace('/@.*/', '@' . $new_value, $option_value);
-        }
-        iro_opt_update($option_name, $option_value);
-
-        // Set transient to indicate that the function has been triggered
-        set_transient('visual_resource_updates_triggered20', true);
-    }
-}
-
-visual_resource_updates('2.5.6', 'vision_resource_basepath', '3.0/');
-
-function unlisted_avatar_updates() {
-    $theme = wp_get_theme();
-    $current_version = $theme->get('Version');
-
-    // Check if the function has already been triggered
-    $function_triggered = get_transient('unlisted_avatar_updates_triggered20');
-    if ($function_triggered) {
-        return; // Function has already been triggered, do nothing
-    }
-
-    if (version_compare($current_version, '2.5.6', '>')) {
-        $option_value = iro_opt('unlisted_avatar');
-        $old_values = array(
-            'https://s.nmxc.ltd/sakurairo_vision/@2.7/basic/topavatar.png',
-            'https://s.nmxc.ltd/sakurairo_vision/@2.6/basic/topavatar.png',  
-            'https://s.nmxc.ltd/sakurairo_vision/@2.5/basic/topavatar.png'
-        );
-        
-        if (in_array($option_value, $old_values)) {
-            iro_opt_update('unlisted_avatar', '');
-        }
-
-        // Set transient to indicate that the function has been triggered
-        set_transient('unlisted_avatar_updates_triggered20', true);
-    }
-}
-
-unlisted_avatar_updates();
 
 /*
  * 阻止站内文章互相Pingback
@@ -1309,18 +1181,6 @@ function comment_mail_notify($comment_id)
         </body>
         </html>';
         
-        // 处理表情符号和特殊格式
-        $message = convert_smilies($message);
-        $message = str_replace('{{', '<img src="' . iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/') . '/smilies/bilipng/emoji_', $message);
-        $message = str_replace('}}', '.png" alt="emoji" style="height: 1.5em; max-height: 1.5em; vertical-align: middle;">', $message);
-        
-        // 处理图片
-        $message = str_replace('{UPLOAD}', 'https://i.loli.net/', $message);
-        $message = str_replace('[/img][img]', '[/img^img]', $message);
-        $message = str_replace('[img]', '<img src="', $message);
-        $message = str_replace('[/img]', '" style="max-width: 100%; height: auto; margin: 10px 0; border-radius: 4px;">', $message);
-        $message = str_replace('[/img^img]', '" style="max-width: 100%; height: auto; margin: 10px 0; border-radius: 4px;"><img src="', $message);
-        
         $from = 'From: "' . get_option('blogname') . "\" <$wp_email>";
         $headers = "$from\nContent-Type: text/html; charset=" . get_option('blog_charset') . "\n";
         wp_mail($to, $subject, $message, $headers);
@@ -1339,304 +1199,6 @@ function comment_status_changed_notify($comment_id, $comment_status) {
     }
 }
 
-/*
- * 链接新窗口打开
- */
-function rt_add_link_target($content)
-{
-    $content = str_replace('<a', '<a rel="nofollow"', $content);
-    // use the <a> tag to split into segments
-    $bits = explode('<a ', $content);
-    // loop though the segments
-    foreach ($bits as $key => $bit) {
-        // fix the target="_blank" bug after the link
-        if (strpos($bit, 'href') === false) {
-            continue;
-        }
-
-        // fix the target="_blank" bug in the codeblock
-        if (strpos(preg_replace('/code([\s\S]*?)\/code[\s]*/m', 'temp', $content), $bit) === false) {
-            continue;
-        }
-
-        // find the end of each link
-        $pos = strpos($bit, '>');
-        // check if there is an end (only fails with malformed markup)
-        if ($pos !== false) {
-            // get a string with just the link's attibutes
-            $part = substr($bit, 0, $pos);
-            // for comparison, get the current site/network url
-            $siteurl = network_site_url();
-            // if the site url is in the attributes, assume it's in the href and skip, also if a target is present
-            if (strpos($part, $siteurl) === false && strpos($part, 'target=') === false) {
-                // add the target attribute
-                $bits[$key] = 'target="_blank" ' . $bits[$key];
-            }
-        }
-    }
-    // re-assemble the content, and return it
-    return implode('<a ', $bits);
-}
-add_filter('comment_text', 'rt_add_link_target');
-
-// 评论通过BBCode插入图片
-function comment_picture_support($content)
-{
-    $content = str_replace('http://', 'https://', $content); // 干掉任何可能的 http
-    $content = str_replace('{UPLOAD}', 'https://i.loli.net/', $content);
-    $content = str_replace('[/img][img]', '[/img^img]', $content);
-    $content = str_replace('[img]', '<br><img src="' . iro_opt('load_in_svg') . '" data-src="', $content);
-    $content = str_replace('[/img]', '" class="lazyload comment_inline_img" onerror="imgError(this)"><br>', $content);
-    $content = str_replace('[/img^img]', '" class="lazyload comment_inline_img" onerror="imgError(this)"><img src="' . iro_opt('load_in_svg') . '" data-src="', $content);
-    return $content;
-}
-add_filter('comment_text', 'comment_picture_support');
-
-/*
- * 修改评论表情调用路径
- */
-
-// 简单遍历系统表情库，今后应考虑标识表情包名——使用增加的扩展名，同时保留原有拓展名
-// 还有一个思路是根据表情调用路径来判定<-- 此法最好！
-// 贴吧
-
-function make_onclick_grin($name,$type,$before='',$after=''){
-    $extra_params = "";
-    if($before || $after){
-        $extra_params = ",'$before','$after'";
-    }
-    return "onclick=\"grin('$name','$type'$extra_params)\"";
-}
-/**
- * 通过文件夹获取自定义表情列表，使用Transients来存储获得的列表，除非手动清除，数据永不过期。
- * 数据格式如下：
- * Array
- * (
- *     [0] => Array
- *         (
- *             [path] => C:\xampp\htdocs\wordpress/wp-content/uploads/sakurairo_vision/@2.4/smilies\bilipng\emoji_2233_chijing.png
- *             [little_path] => /sakurairo_vision/@2.4/smilies\bilipng\emoji_2233_chijing.png
- *             [file_url] => http://192.168.233.174/wordpress/wp-content/uploads/sakurairo_vision/@2.4/smilies\bilipng\emoji_2233_chijing.png
- *             [name] => emoji_2233_chijing.png
- *             [base_name] => emoji_2233_chijing
- *             [extension] => png
- *         )
- *     ...
- * ）    
- *
- * @return array
- */
-function get_custom_smilies_list()
-{
-
-    $custom_smilies_list = get_transient("custom_smilies_list");
-
-    if ($custom_smilies_list !== false) {
-        return $custom_smilies_list;
-    }
-
-    $custom_smilies_list = array();
-    $custom_smilies_dir = iro_opt('smilies_dir');
-
-    if (!$custom_smilies_dir) {
-        return $custom_smilies_list;
-    }
-
-    $custom_smilies_extension = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'avif', 'webp'];
-    $custom_smilies_path = wp_get_upload_dir()['basedir'] . $custom_smilies_dir;
-
-    if (!is_dir($custom_smilies_path)) {
-        return $custom_smilies_list;
-    }
-
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($custom_smilies_path), RecursiveIteratorIterator::LEAVES_ONLY);
-    foreach ($files as $file) {
-        if ($file->isFile()) {
-            $file_name = $file->getFilename();
-            $file_base_name = pathinfo($file_name, PATHINFO_FILENAME);
-            $file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
-            $file_path = $file->getPathname();
-            $file_little_path = str_replace(wp_get_upload_dir()['basedir'], '', $file_path);
-            $file_url = wp_get_upload_dir()['baseurl'] . $file_little_path;
-            if (in_array($file_extension, $custom_smilies_extension)) {
-                $custom_smilies_list[] = array(
-                    'path' => $file_path,
-                    'little_path' => $file_little_path,
-                    'file_url' => $file_url,
-                    'name' => $file_name,
-                    'base_name' => $file_base_name,
-                    'extension' => $file_extension
-                );
-            }
-        }
-    }
-    set_transient("custom_smilies_list", $custom_smilies_list);
-
-    return $custom_smilies_list;
-}
-
-/**
- * 通过 GET 方法更新自定义表情包列表
- */
-function update_custom_smilies_list()
-{
-
-    if (!is_admin() || !current_user_can('manage_options')) {
-        return;
-    }
-
-    if (!isset($_GET['update_custom_smilies'])) {
-        return;
-    }
-
-    $transient_name = sanitize_key($_GET['update_custom_smilies']);
-
-    if ($transient_name === 'true') {
-        delete_transient("custom_smilies_list");
-        $custom_smilies_list = get_custom_smilies_list();
-        $much = count($custom_smilies_list);
-        $custom_smilies_dir = iro_opt('smilies_dir');
-        $custom_smilies_path = wp_get_upload_dir()['basedir'] . $custom_smilies_dir;
-        echo '自定义表情列表更新完成！总共有' . $much . '个表情。<br>';
-        echo 'Custom smilies updated!Total' . $much . '.';
-        echo "<pre>调试信息：
-        - 表情目录设置为: $custom_smilies_dir
-        - 实际读取的路径为: $custom_smilies_path
-        Debug info:
-        - Smilies path set is: $custom_smilies_dir
-        - The directory actually read is: $custom_smilies_path
-        </pre>
-        <p>以下图片已被收录至自定义表情中（The following images have been included in the custom emoticons）：</p>";
-    }
-    if (!empty($custom_smilies_list)) {
-            echo '<ul style="list-style: none; padding: 0; max-width: 600px;">';
-            foreach ($custom_smilies_list as $smiley) {
-                echo '<li style="margin-bottom: 10px; display: flex; align-items: center;">';
-                echo '<img src="' . esc_url($smiley['file_url']) . '" alt="' . esc_attr($smiley['base_name']) . '" style="height: 60px; margin-right: 10px;">';
-                echo '<span>' . esc_html($smiley['base_name']) . '</span>';
-                echo '</li>';
-            }
-            echo '</ul>';
-        } else {
-            echo '<p>没有任何图片被加入表情包中（No emoticons found）。</p>';
-        }
-}
-update_custom_smilies_list();
-
-
-$custom_smiliestrans = array();
-function push_custom_smilies()
-{
-
-    global $custom_smiliestrans;
-    $custom_smilies_panel = '';
-    $custom_smilies_list = get_custom_smilies_list();
-
-    if (!$custom_smilies_list) {
-        $custom_smilies_panel = '<div style="font-size: 20px;text-align: center;width: 300px;height: 100px;line-height: 100px;">File does not exist!</div>';
-        return $custom_smilies_panel;
-    }
-
-    $custom_smilies_cdn = iro_opt('smilies_proxy');
-    foreach ($custom_smilies_list as $smiley) {
-
-        if ($custom_smilies_cdn) {
-            $smiley_url = $custom_smilies_cdn . $smiley['little_path'];
-        } else {
-            $smiley_url = $smiley['file_url'];
-        }
-        $custom_smilies_panel = $custom_smilies_panel . '<span title="' . $smiley['base_name'].'" ' . make_onclick_grin($smiley['base_name'],'Math').'><img alt="custom_smilies" loading="lazy" style="height: 60px;" src="' . $smiley_url . '" /></span>';
-        $custom_smiliestrans['{{' . $smiley['base_name'] . '}}'] = '<span title="' . $smiley['base_name'] . '" ><img alt="custom_smilies" loading="lazy" style="height: 60px;" src="' . $smiley_url . '" /></span>';
-    }
-
-    return $custom_smilies_panel;
-}
-
-/**
- * 替换评论、文章中的表情符号
- *
- */
-function custom_smilies_filter($content)
-{
-    push_custom_smilies();
-    global $custom_smiliestrans;
-    $content = str_replace(array_keys($custom_smiliestrans), $custom_smiliestrans, $content);
-    return $content;
-}
-add_filter('the_content', 'custom_smilies_filter');
-add_filter('comment_text', 'custom_smilies_filter');
-
-
-$wpsmiliestrans = array();
-function push_tieba_smilies()
-{
-    global $wpsmiliestrans;
-    // don't bother setting up smilies if they are disabled
-    if (!get_option('use_smilies'))
-        return;
-    $tiebaname = array('good', 'han', 'spray', 'Grievance', 'shui', 'reluctantly', 'anger', 'tongue', 'se', 'haha', 'rmb', 'doubt', 'tear', 'surprised2', 'Happy', 'ku', 'surprised', 'theblackline', 'smilingeyes', 'spit', 'huaji', 'bbd', 'hu', 'shame', 'naive', 'rbq', 'britan', 'aa', 'niconiconi', 'niconiconi_t', 'niconiconit', 'awesome');
-    $return_smiles = '';
-    $type = is_webp() ? 'webp' : 'png';
-    $tiebaimgdir = 'tieba' . $type . '/';
-    $smiliesgs = '.' . $type;
-    foreach ($tiebaname as $tieba_Name) {
-        $grin = make_onclick_grin($tieba_Name,'tieba');
-        // 选择面版
-        $return_smiles = $return_smiles . '<span title="' . $tieba_Name . '" '.$grin.'><img alt="tieba_smilie" loading="lazy" src="' . iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/') . 'smilies/' . $tiebaimgdir . 'icon_' . $tieba_Name . $smiliesgs . '" /></span>';
-        // 正文转换
-        $wpsmiliestrans['::' . $tieba_Name . '::'] = '<span title="' . $tieba_Name . '" '.$grin.'><img alt="tieba_smilie" loading="lazy" src="' . iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/') . 'smilies/' . $tiebaimgdir . 'icon_' . $tieba_Name . $smiliesgs . '" /></span>';
-    }
-    return $return_smiles;
-}
-push_tieba_smilies();
-
-function tieba_smile_filter($content)
-{
-    global $wpsmiliestrans;
-    $content = str_replace(array_keys($wpsmiliestrans), $wpsmiliestrans, $content);
-    return $content;
-}
-add_filter('the_content', 'tieba_smile_filter'); //替换文章关键词
-add_filter('comment_text', 'tieba_smile_filter'); //替换评论关键词
-
-function push_emoji_panel()
-{
-    $emojis = ['(⌒▽⌒)', '（￣▽￣）', '(=・ω・=)', '(｀・ω・´)', '(〜￣△￣)〜', '(･∀･)', '(°∀°)ﾉ', '(￣3￣)', '╮(￣▽￣)╭', '(´_ゝ｀)', '←_←', '→_→', '(&lt;_&lt;)', '(&gt;_&gt;)', '(;¬_¬)', '("▔□▔)/', '(ﾟДﾟ≡ﾟдﾟ)!?', 'Σ(ﾟдﾟ;)', 'Σ(￣□￣||)', '(’；ω；‘)', '（/TДT)/', '(^・ω・^ )', '(｡･ω･｡)', '(●￣(ｴ)￣●)', 'ε=ε=(ノ≧∇≦)ノ', '(’･_･‘)', '(-_-#)', '（￣へ￣）', '(￣ε(#￣)Σ', 'ヽ(‘Д’)ﾉ', '（#-_-)┯━┯', '(╯°口°)╯(┴—┴', '←◡←', '( ♥д♥)', '_(:3」∠)_', 'Σ&gt;―(〃°ω°〃)♡→', '⁄(⁄ ⁄•⁄ω⁄•⁄ ⁄)⁄', '(╬ﾟдﾟ)▄︻┻┳═一', '･*･:≡(　ε:)', '(笑)', '(汗)', '(泣)', '(苦笑)'];
-    return join('', array_map(function ($emoji) {
-        return '<span class="emoji-item">' . $emoji . '</span>';
-    }, $emojis));
-}
-
-// bilibili smiles
-$bilismiliestrans = array();
-function push_bili_smilies()
-{
-    global $bilismiliestrans;
-    $name = array('baiyan', 'bishi', 'bizui', 'chan', 'dai', 'daku', 'dalao', 'dalian', 'dianzan', 'doge', 'facai', 'fanu', 'ganga', 'guilian', 'guzhang', 'haixiu', 'heirenwenhao', 'huaixiao', 'jingxia', 'keai', 'koubizi', 'kun', 'lengmo', 'liubixue', 'liuhan', 'liulei', 'miantian', 'mudengkoudai', 'nanguo', 'outu', 'qinqin', 'se', 'shengbing', 'shengqi', 'shuizhao', 'sikao', 'tiaokan', 'tiaopi', 'touxiao', 'tuxue', 'weiqu', 'weixiao', 'wunai', 'xiaoku', 'xieyanxiao', 'yiwen', 'yun', 'zaijian', 'zhoumei', 'zhuakuang');
-    $return_smiles = '';
-    $type = is_webp() ? 'webp' : 'png';
-    $biliimgdir = 'bili' . $type . '/';
-    $smiliesgs = '.' . $type;
-    foreach ($name as $smilies_Name) {
-        $grin = make_onclick_grin($smilies_Name,'Math');
-        // 选择面版
-        $return_smiles = $return_smiles . '<span title="' . $smilies_Name . '" '.$grin.'><img alt="bili_smilies" loading="lazy" src="' . iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/') . 'smilies/' . $biliimgdir . 'emoji_' . $smilies_Name . $smiliesgs . '" /></span>';
-        // 正文转换
-        $bilismiliestrans['{{' . $smilies_Name . '}}'] = '<span title="' . $smilies_Name . '" '.$grin.'><img alt="bili_smilies" loading="lazy" src="' . iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/') . 'smilies/' . $biliimgdir . 'emoji_' . $smilies_Name . $smiliesgs . '" /></span>';
-    }
-    return $return_smiles;
-}
-push_bili_smilies();
-
-function bili_smile_filter($content)
-{
-    global $bilismiliestrans;
-    $content = str_replace(array_keys($bilismiliestrans), $bilismiliestrans, $content);
-    return $content;
-}
-add_filter('the_content', 'bili_smile_filter'); //替换文章关键词
-add_filter('comment_text', 'bili_smile_filter'); //替换评论关键词
-
 function featuredtoRSS($content)
 {
     global $post;
@@ -1647,20 +1209,6 @@ function featuredtoRSS($content)
 }
 add_filter('the_excerpt_rss', 'featuredtoRSS');
 add_filter('the_content_feed', 'featuredtoRSS');
-
-//
-function bili_smile_filter_rss($content)
-{
-    $type = is_webp() ? 'webp' : 'png';
-    $biliimgdir = 'bili' . $type . '/';
-    $smiliesgs = '.' . $type;
-    $content = str_replace('{{', '<img src="' . iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/') . 'smilies/' . $biliimgdir, $content);
-    $content = str_replace('}}', $smiliesgs . '" alt="emoji" style="height: 2em; max-height: 2em;">', $content);
-    $content = str_replace('[img]', '<img src="', $content);
-    $content = str_replace('[/img]', '" style="display: block;margin-left: auto;margin-right: auto;">', $content);
-    return $content;
-}
-add_filter('comment_text_rss', 'bili_smile_filter_rss'); //替换评论rss关键词
 
 function toc_support($content)
 {
@@ -1689,29 +1237,6 @@ function check_title_tags($content)
         }
     }
     return false;
-}
-
-/*私密评论*/
-add_action('wp_ajax_siren_private', 'siren_private');
-function siren_private()
-{
-    $comment_id = isset($_POST["p_id"]) ? absint($_POST["p_id"]) : 0;
-    $action = isset($_POST["p_action"]) ? sanitize_key($_POST["p_action"]) : '';
-    if (!current_user_can('manage_options') || empty($comment_id) || !get_comment($comment_id)) {
-        die;
-    }
-    check_ajax_referer('siren_private_' . $comment_id);
-    if ($action == 'set_private') {
-        $i_private = get_comment_meta($comment_id, '_private', true);
-        if (!empty($i_private)) {
-            delete_comment_meta($comment_id, '_private');
-            echo __("No", "sakurairo") . ' <i class="fa-solid fa-lock-open"></i>';
-        } else {
-            update_comment_meta($comment_id, '_private', 'true');
-            echo __("Yes", "sakurairo") . ' <i class="fa-solid fa-lock"></i>';
-        }
-    }
-    die;
 }
 
 require_once __DIR__ . '/inc/word-stat.php';
@@ -1798,12 +1323,6 @@ function GBsubstr($string, $start, $length)
     }
 }
 
-/**
- * chatgpt excerpt
- */
-require_once __DIR__ . '/inc/chatgpt/hooks.php';
-IROChatGPT\apply_chatgpt_hook();
-
 function excerpt_length($exp)
 {
     if (!function_exists('mb_substr')) {
@@ -1817,16 +1336,6 @@ function excerpt_length($exp)
     return $exp;
 }
 add_filter('the_excerpt', 'excerpt_length', 11);
-
-/*
- * 评论表情修复
- */
-
-function admin_ini()
-{
-    wp_enqueue_style('cus-styles-fit', get_template_directory_uri() . '/css/dashboard-emoji-fix.css');
-}
-add_action('admin_enqueue_scripts', 'admin_ini');
 
 // 主动resize触发wp_scripts后台排版修正，防止左侧导航栏飞出
 add_action('admin_footer',function() {
@@ -2101,77 +1610,6 @@ function html_tag_parser($content)
 }
 add_filter('the_content', 'html_tag_parser'); //替换文章关键词
 
-/*
- * QQ 评论
- */
-// 数据库插入评论表单的qq字段
-add_action('wp_insert_comment', 'sql_insert_qq_field', 10, 2);
-function sql_insert_qq_field($comment_ID, $commmentdata)
-{
-    $qq = isset($_POST['new_field_qq']) ? $_POST['new_field_qq'] : false;
-    update_comment_meta($comment_ID, 'new_field_qq', $qq); // new_field_qq 是表单name值，也是存储在数据库里的字段名字
-}
-// 后台评论中显示qq字段
-add_filter('manage_edit-comments_columns', 'add_comments_columns');
-add_action('manage_comments_custom_column', 'output_comments_qq_columns', 10, 2);
-function add_comments_columns($columns)
-{
-    $columns['new_field_qq'] = __('QQ'); // 新增列名称
-    return $columns;
-}
-function output_comments_qq_columns($column_name, $comment_id)
-{
-    switch ($column_name) {
-        case "new_field_qq":
-            // 这是输出值，可以拿来在前端输出，这里已经在钩子manage_comments_custom_column上输出了
-            echo get_comment_meta($comment_id, 'new_field_qq', true);
-            break;
-    }
-}
-/**
- * 头像调用路径
- */
-add_filter('get_avatar', 'change_avatar', 10, 3);
-function change_avatar($avatar)
-{
-    global $comment, $sakura_privkey;
-    if ($comment && get_comment_meta($comment->comment_ID, 'new_field_qq', true)) {
-        $qq_number = get_comment_meta($comment->comment_ID, 'new_field_qq', true);
-        $qq_number = sanitize_text_field($qq_number);
-        if (iro_opt('qq_avatar_link') == 'off') {
-            return '<img src="https://q2.qlogo.cn/headimg_dl?dst_uin=' . esc_attr($qq_number) . '&spec=100" class="lazyload avatar avatar-24 photo" alt="😀" width="24" height="24" onerror="imgError(this,1)">';
-        }
-        if (iro_opt('qq_avatar_link') == 'type_3') {
-            $qqavatar = wp_remote_retrieve_body(wp_remote_get('https://ptlogin2.qq.com/getface?appid=1006102&imgtype=3&uin=' . urlencode($qq_number)));
-            preg_match('/:\"([^\"]*)\"/i', $qqavatar, $matches);
-            $avatar_url = isset($matches[1]) ? esc_url($matches[1]) : '';
-            if (empty($avatar_url)) {
-                return $avatar;
-            }
-            return '<img src="' . $avatar_url . '" class="lazyload avatar avatar-24 photo" alt="😀" width="24" height="24" onerror="imgError(this,1)">';
-        }
-        
-        // Ensure $sakura_privkey is defined and not null
-        if (isset($sakura_privkey) && !is_null($sakura_privkey)) {
-            // 生成一个合适长度的初始化向量
-            $iv_length = openssl_cipher_iv_length('aes-128-cbc');
-            $iv = openssl_random_pseudo_bytes($iv_length);
-            
-            // 加密数据
-            $encrypted = openssl_encrypt($qq_number, 'aes-128-cbc', $sakura_privkey, 0, $iv);
-            
-            // 将初始化向量和加密数据一起编码
-            $encrypted = urlencode(base64_encode($iv . $encrypted));
-            
-            return '<img src="' . esc_url(rest_url("sakura/v1/qqinfo/avatar") . '?qq=' . $encrypted) . '" class="lazyload avatar avatar-24 photo" alt="😀" width="24" height="24" onerror="imgError(this,1)">';
-        } else {
-            // Handle the case where $sakura_privkey is not set or is null
-            return $avatar;
-        }
-    }
-    return $avatar;
-}
-
 //生成随机链接，防止浏览器缓存策略
 function get_random_url(string $url): string
 {
@@ -2234,140 +1672,6 @@ if (iro_opt('sakura_widget')) {
     }
 }
 
-
-/**
- * 安全解析 WordPress 评论中的 Markdown 内容。
- * 此函数应挂载到 `preprocess_comment` 过滤器。
- *
- * @param array $incoming_comment 评论数据数组。
- * @return array 修改后的评论数据数组。
- */
-function markdown_parser($incoming_comment)
-{
-    global $wpdb, $comment_markdown_content;
-    global $allowedtags;
-
-    /** 
-     * 检查是否启用了 Markdown（假设前端评论表单中有 enable_markdown 字段）
-     * Check if Markdown is enabled (assuming there is an enable_markdown field in the frontend comment form)
-     */ 
-    $enable_markdown = isset($_POST['enable_markdown']) ? (bool) $_POST['enable_markdown'] : false;
-    
-    /**
-     * 初步安全检查
-     * Initial security checks
-     */
-    $may_script = array(
-        '/<script\b[^>]*>(.*?)<\/script>/is', // 阻止 <script> 标签
-        '/<[^>]+on\w+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/is', // 阻止 HTML 属性中的 onxxx 事件
-        '/\s(?:href|src)\s*=\s*(?:"(?:javascript|data):[^"]*"|\'(?:javascript|data):[^\']*\'|(?:javascript|data):[^\s>]+)/is', // 阻止带引号的 javascript: 或 data: 协议的 href/src 属性
-    );
-    
-    foreach ($may_script as $pattern) {
-        if (preg_match($pattern, $incoming_comment['comment_content'])) {
-            siren_ajax_comment_err(__("For security reasons, JavaScript is not allowed in comments.")); //恶意内容警告
-            return ($incoming_comment);
-        }
-    }
-    
-    /**
-     * 启用 Markdown（如果启用）
-     * Enable Markdown (if enabled)
-     * 这里使用 wp_kses 来过滤 HTML 标签，允许的标签在 $allowedtags 中定义。
-     * Here, we use wp_kses to filter HTML tags, and the allowed tags are defined in $allowedtags.
-     */
-    if ($enable_markdown) {
-        include 'inc/Parsedown.php';
-        $Parsedown = new Parsedown();
-        // 核心安全
-        // Set safe mode to true to prevent unsafe HTML tags
-        $Parsedown->setSafeMode(true);
-
-        // 禁用自动链接
-        // Disable automatic linking of URLs
-        $Parsedown->setUrlsLinked(false); 
-
-        $incoming_comment['comment_content'] = $Parsedown->text($incoming_comment['comment_content']);
-        /**
-         * 使用 wp_kses 过滤 HTML 标签
-         * Use wp_kses to filter HTML tags
-         * 使用全局的 $allowedtags 变量来定义允许的 HTML 标签。
-         * Use the global $allowedtags variable to define allowed HTML tags.
-         */
-        // kses 过滤
-        // Use wp_kses to filter the comment content
-        $incoming_comment['comment_content'] = wp_kses($incoming_comment['comment_content'], $allowedtags); // 自行调用kses
-    } else {
-        $incoming_comment['comment_content'] = htmlspecialchars($incoming_comment['comment_content'], ENT_QUOTES, 'UTF-8'); //未启用markdown直接转义
-    }
-
-    // $column_names = $wpdb->get_row("SELECT * FROM information_schema.columns where 
-    // table_name='$wpdb->comments' and column_name = 'comment_markdown' LIMIT 1");
-    // //Add column if not present.
-    // if (!isset($column_names)) {
-    //     $wpdb->query("ALTER TABLE $wpdb->comments ADD comment_markdown text");
-    // }
-    $comment_markdown_content = $incoming_comment['comment_content'];
-
-    return $incoming_comment;
-}
-add_filter('preprocess_comment', 'markdown_parser');
-remove_filter('comment_text', 'make_clickable', 9);
-
-// //保存Markdown评论
-// function save_markdown_comment($comment_ID, $comment_approved)
-// {
-//     global $wpdb, $comment_markdown_content;
-//     $comment = get_comment($comment_ID);
-//     $comment_content = $comment_markdown_content;
-//     //store markdow content
-//     $wpdb->query("UPDATE $wpdb->comments SET comment_markdown='" . $comment_content . "' WHERE comment_ID='" . $comment_ID . "';");
-// }
-// add_action('comment_post', 'save_markdown_comment', 10, 2);
-
-//打开评论HTML标签限制
-function allow_more_tag_in_comment()
-{
-    global $allowedtags;
-    $allowedtags['img'] = [
-        'src' => [],
-        'alt' => [],
-        'width' => [],
-        'height' => [],
-        'title' => [],
-    ];
-    $allowedtags['a'] = [
-        'href' => [],
-        'title' => [],
-        'target' => [],
-        'rel' => [],
-    ];
-    $allowedtags['b'] = array('class' => array());
-    $allowedtags['br'] = array('class' => array());
-    $allowedtags['blockquote'] = array('class' => array());
-    $allowedtags['p'] = array('class' => array());
-    $allowedtags['pre'] = array('class' => array());
-    $allowedtags['code'] = array('class' => array());
-    $allowedtags['h1'] = array('class' => array());
-    $allowedtags['h2'] = array('class' => array());
-    $allowedtags['h3'] = array('class' => array());
-    $allowedtags['h4'] = array('class' => array());
-    $allowedtags['h5'] = array('class' => array());
-    $allowedtags['ul'] = array('class' => array());
-    $allowedtags['ol'] = array('class' => array());
-    $allowedtags['li'] = array('class' => array());
-    $allowedtags['td'] = array('class' => array());
-    $allowedtags['th'] = array('class' => array());
-    $allowedtags['tr'] = array('class' => array());
-    $allowedtags['table'] = array('class' => array());
-    $allowedtags['thead'] = array('class' => array());
-    $allowedtags['tbody'] = array('class' => array());
-    $allowedtags['span'] = array('class' => array());
-}
-add_action('init', 'allow_more_tag_in_comment');
-// 移除wp核心内置的两阶段评论过滤
-remove_filter('pre_comment_content', 'wp_filter_kses');
-remove_filter('comment_save_pre', 'wp_filter_kses');
 
 /**
  * 检查数据库是否支持MyISAM引擎
@@ -4561,38 +3865,6 @@ add_filter('wp_handle_upload_prefilter', function ($file) {
     return $file;
 });
 
-/**
- * 在后台评论列表中添加IP地理位置信息列
- *
- * @param string[] $columns 列表标题的标签
- * @return void
- */
-function iro_add_location_to_comments_columns($columns)
-{
-    $columns['iro_ip_location'] = __('Location', 'sakurairo');
-    return $columns;
-}
-
-/**
- * 将IP地理位置信息输出到评论列表中
- *
- * @param string $column_name 列表标题的标签
- * @param int $comment_id 评论ID
- * @return void
- */
-function iro_output_ip_location_columns($column_name, $comment_id)
-{
-    switch ($column_name) {
-        case "iro_ip_location":
-            echo \Sakura\API\IpLocationParse::getIpLocationByCommentId($comment_id);
-            break;
-    }
-}
-if (iro_opt('show_location_in_manage')) {
-    add_filter('manage_edit-comments_columns', 'iro_add_location_to_comments_columns');
-    add_action('manage_comments_custom_column', 'iro_output_ip_location_columns', 10, 2);
-}
-
 function iterator_to_string(Iterator $iterator): string
 {
     $content = '';
@@ -4635,11 +3907,6 @@ function iro_action_operator()
                     break;
             }
             $direct_url = 'https://myanimelist.net/animelist/' . (iro_opt('my_anime_list_username') ?: 'username') . '/load.json?' . $sort;
-            header("Location: $direct_url", true, 302);
-            break;
-        
-        case 'steam_library' :
-            $direct_url = 'https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=' . iro_opt('steam_key') .'&steamid=' . iro_opt('steam_id') .'&include_appinfo=1&include_played_free_games=1&include_free_games=1';
             header("Location: $direct_url", true, 302);
             break;
 

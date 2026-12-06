@@ -201,34 +201,28 @@ span.linkss-title {
         <?php the_content('', true); ?>
         <section class="bangumi have-columns">
             <?php
-            $bangumi_source = iro_opt('bangumi_source');
-            $bilibili_id = iro_opt('bilibili_id');
+            $bangumi_source = iro_opt('bangumi_source', 'bangumi');
             $mal_username = iro_opt('my_anime_list_username');
             $bangumi_id = iro_opt('bangumi_id');
             ?>
 
             <div class="row">
                 <?php 
-                if ($bangumi_source === 'bilibili') { 
-                    if ($bilibili_id) { 
-                        $bgm = new \Sakura\API\Bilibili(); 
-                        echo $bgm->get_bgm_items(); 
-                    } else { 
-                        echo '<p>' . __("Please fill in the Bilibili UID in Sakura Options.", "sakurairo") . '</p>';
-                    } 
-                } elseif ($bangumi_source === 'bangumi') { 
-                    if (!empty($bangumi_id)) { 
-                        $bgmList = new \Sakura\API\BangumiList(); 
-                        echo $bgmList->get_bgm_items($bangumi_id); 
-                    } else { 
+                if ($bangumi_source === 'myanimelist') {
+                    if ($mal_username) {
+                        $bgm = new \Sakura\API\MyAnimeList();
+                        echo $bgm->get_all_items();
+                    } else {
+                        echo '<p>' . __("Please fill in the My Anime List Username in Sakura Options.", "sakurairo") . '</p>';
+                    }
+                } else {
+                    if (!empty($bangumi_id)) {
+                        $bgmList = new \Sakura\API\BangumiList();
+                        echo $bgmList->get_bgm_items($bangumi_id);
+                    } else {
                         echo '<p>' . __("Please fill in the Bangumi UID in Sakura Options.", "sakurairo") . '</p>';
-                    } 
-                } elseif ($mal_username) { 
-                    $bgm = new \Sakura\API\MyAnimeList(); 
-                    echo $bgm->get_all_items(); 
-                } else { 
-                    echo '<p>' . __("Please fill in the My Anime List Username in Sakura Options.", "sakurairo") . '</p>';
-                } 
+                    }
+                }
                 ?>
             </div>
         </section>

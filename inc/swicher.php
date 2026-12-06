@@ -23,7 +23,7 @@ function font_end_js_control()
         return get_the_author_meta('display_name', 1);
     };
 
-    $vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://s.nmxc.ltd/sakurairo_vision/@3.0/');
+    $vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/');
     $movies = iro_opt('cover_video') ?
         array(
             'url' => iro_opt('cover_video_link'),
@@ -39,7 +39,6 @@ function font_end_js_control()
         $gravatar_url = iro_opt('gravatar_proxy') ?: 'secure.gravatar.com/avatar';
     }
     $lightbox = iro_opt('lightbox');
-    $annotations = get_post_meta(get_the_ID(), 'iro_chatgpt_annotations', true);
     $reception_background = iro_opt('reception_background');
     $iro_opt = [
         // Poi
@@ -49,7 +48,6 @@ function font_end_js_control()
         'ajaxurl' => admin_url('admin-ajax.php'),
         'language' => esc_js(str_replace('-', '_', get_locale())),
         'captcha_endpoint' => rest_url('sakura/v1/captcha/create'),
-        'qq_api_url' => rest_url('sakura/v1/qqinfo/json'),
         'order' => get_option('comment_order'), // ajax comments
         'formpostion' => 'bottom', // ajax comments 默认为bottom，如果你的表单在顶部则设置为top。
         'api' => esc_url_raw(rest_url()),
@@ -67,17 +65,14 @@ function font_end_js_control()
         'extract_theme_skin' => iro_opt('extract_theme_skin_from_cover', false)?true:false,
         'ext_shared_lib' => iro_opt('external_vendor_lib'),
         'cookie_version_control' => iro_opt('cookie_version', ''),
-        'qzone_autocomplete' => false,
         'site_name' => get_bloginfo('name'),
         'author_name' => iro_get_the_author_name(),
         'site_url' => site_url(),
         'land_at_home' => check(is_home()),
-        'have_annotation' => check(get_post_meta(get_the_ID(), 'iro_chatgpt_annotations', true)), // 检查是否有注释
         'extract_article_highlight' => iro_opt('extract_article_highlight_from_feature', false)?true:false, // 首页卡片是否计算
         'post_theme_color' => var_post_theme_color(),
         'post_cover_as_bg' => check(iro_opt('post_cover_as_bg',false) && iro_opt('site_bg_as_cover',true)),
         'post_feature_img' => ( is_singular() && get_post_thumbnail_id(get_the_ID()) ) ? get_the_post_thumbnail_url(get_the_ID(), 'full') : '',
-        'page_annotation' => json_encode($annotations) ?? [],
         'live_search' => check(iro_opt('live_search')),
         'live_search_preview' => check(iro_opt('live_search_preview', true)),
         'loading_ph' => iro_opt('load_in_svg'),
@@ -86,8 +81,6 @@ function font_end_js_control()
         'random_graphs_mts' => check(iro_opt('random_graphs_mts')),
         'code_highlight' => iro_opt('code_highlight_method', 'hljs'),
         'theme_mathjax' => check(iro_opt('enable_theme_mathjax', true)),
-        'comment_upload_img' => is_user_logged_in() && iro_opt('img_upload_api') != 'off',
-        'img_upload_max_size' => iro_opt('img_upload_max_size',5),
         'cache_cover' => check(iro_opt('cache_cover')),
         'site_bg_as_cover' => check(iro_opt('site_bg_as_cover')),
         'yiyan_api' => empty(iro_opt('yiyan_api')) ? ["https://v1.hitokoto.cn/", "https://api.nmxc.ltd/yiyan/"] : json_decode(iro_opt('yiyan_api')),
