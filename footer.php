@@ -39,7 +39,7 @@ $reception_background = iro_opt('reception_background');
             <p class="cdn-provider">
               <span>本网站由</span>
               <a href="https://www.upyun.com/?utm_source=lianmeng&utm_medium=referral" target="_blank">
-                <img alt="upyun-logo" src="<?= esc_url(iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')) ?>options/upyun_logo.webp" />
+                <img alt="upyun-logo" src="<?= esc_url(iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')) ?>options/upyun_logo.webp" />
               </a>
               <span>提供 CDN 加速 / 云存储 服务</span>
             </p>
@@ -151,18 +151,6 @@ $reception_background = iro_opt('reception_background');
     <?php endif; ?>
   </div>
 </div>
-<?php if (iro_opt('aplayer_server') != 'off' || iro_opt('aplayer_use_local')): ?>
-  <div id="aplayer-float" style="z-index: 100;" class="aplayer"
-    data-id="<?php echo esc_attr(iro_opt('aplayer_use_local') ? (iro_opt('aplayer_playlistid') ?: 'local') : iro_opt('aplayer_playlistid', '')); ?>"
-    data-server="<?php echo esc_attr(iro_opt('aplayer_use_local') ? 'local' : iro_opt('aplayer_server')); ?>"
-    data-preload="<?php echo esc_attr(iro_opt('aplayer_preload')); ?>"
-    data-type="playlist"
-    data-fixed="true"
-    data-order="<?php echo esc_attr(iro_opt('aplayer_order')); ?>"
-    data-volume="<?php echo esc_attr(iro_opt('aplayer_volume', '')); ?>"
-    data-theme="<?php echo esc_attr(iro_opt('theme_skin')); ?>">
-  </div>
-<?php endif; ?>
 
 <?php echo iro_opt('footer_addition', ''); ?>
 </body>

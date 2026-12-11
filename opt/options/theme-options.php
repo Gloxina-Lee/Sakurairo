@@ -20,7 +20,7 @@ array(
   "EDIT" => __("Action Edit (only displays while user has sufficient permissions)","sakurairo_csf"),
 ));
 
-$vision_resource_basepath = get_option('iro_options')['vision_resource_basepath'] ?? 'https://cdn.gloxina.com/sakurairo_vision/';
+$vision_resource_basepath = get_option('iro_options')['vision_resource_basepath'] ?? 'https://cdn.gloxina.com/sakurairo/vision/';
 
 $prefix = 'iro_options';
 
@@ -395,9 +395,18 @@ $prefix = 'iro_options';
       ),
 
       array(
+        'id'      => 'gfonts_enable',
+        'type'    => 'switcher',
+        'title'   => get_user_locale() === 'zh_CN' ? '启用 Google Fonts' : 'Enable Google Fonts',
+        'label'   => get_user_locale() === 'zh_CN' ? '开启后将在前台加载 Google Fonts（Noto Serif SC / Noto Sans SC / Fira Code 及下方附加字体）；关闭后仅使用系统字体或上方自定义外部字体' : 'Load Google Fonts (Noto Serif SC / Noto Sans SC / Fira Code and extra fonts below) on the frontend',
+        'default' => false
+      ),
+
+      array(
         'id'     => 'gfonts_api',
         'type'   => 'text',
         'title'  => __('Google Fonts Api Link','sakurairo_csf'),
+        'dependency' => array( 'gfonts_enable', '==', 'true', '', 'true' ),
         'default' => 'fonts.googleapis.com'
       ),
 
@@ -405,6 +414,7 @@ $prefix = 'iro_options';
         'id'     => 'gfonts_add_name',
         'type'   => 'text',
         'title'  => __('Google Fonts Name','sakurairo_csf'),
+        'dependency' => array( 'gfonts_enable', '==', 'true', '', 'true' ),
         'desc'   => __('Please make sure that the added fonts can be referenced in Google Fonts library. Fill in the font names. The added fonts must be preceded by "|". If multiple fonts are referenced, use "|" as the separator. If the font name has spaces, use a plus sign instead. For example: | zcool + xiaowei| Ma + Shan + Zheng','sakurairo_csf'),
       ),
 
@@ -852,118 +862,6 @@ $prefix = 'iro_options';
         'sanitize' => false,
         'title' => __('Footer Addition','sakurairo_csf'),
         'desc' => __('Add HTML code at the end of the page. Useful for adding customize JavaScript.','sakurairo_csf'),
-      ),
-
-      array(
-        'type' => 'subheading',
-        'content' => __('Music Player','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'aplayer_server',
-        'type' => 'select',
-        'title' => __('Footer Online Music Player','sakurairo_csf'),
-        'desc' => __('A button will appear at the bottom left corner of the footer after turning on, click it and the footer online player will be displayed','sakurairo_csf'),
-        'options' => array(
-          'off' => __('Off','sakurairo_csf'),
-          'netease' => __('Netease Cloud Music','sakurairo_csf'),
-          'kugou' => __('Kugou Music(may not be available)','sakurairo_csf'),
-          'tencent' => __('QQ Music(may not be available)','sakurairo_csf'),
-        ),
-        'default' => 'off'
-      ),
-
-      array(
-        'id' => 'aplayer_use_local',
-        'type' => 'switcher',
-        'title' => '使用本地曲库',
-        'label' => '开启后播放本地音频，忽略上方在线歌源',
-        'default' => false,
-      ),
-
-      array(
-        'id' => 'local_music_dir',
-        'type' => 'text',
-        'title' => '本地音乐库路径',
-        'desc' => '服务器绝对路径，例如 /var/www/html/wp-content/bgm。支持 mp3/flac/m4a/ogg/wav；同名 .lrc 为歌词，其次读内嵌标签；封面优先内嵌标签，再同名图（jpg/png/webp）；可选 <a href="' . esc_url(get_template_directory_uri() . '/user/modules/PLAYLIST.html') . '" target="_blank" rel="noopener">playlist.json 自定义列表</a>。',
-        'default' => '/var/www/html/wp-content/bgm',
-        'dependency' => array( 'aplayer_use_local', '==', 'true', '', 'true' ),
-      ),
-
-      array(
-        'id' => 'custom_music_api',
-        'type' => 'text',
-        'title' => __('Use custom Meting API or playlist','sakurairo_csf'),
-        'dependency' => array( 'aplayer_use_local', '!=', 'true', '', 'true' ),
-        'desc' => __('Enter a custom Meting-api, which can also point to a playlist file. However, the ID will only be effective if the playlist is specified','sakurairo_csf'),
-      ),
-
-      array(
-        'type'    => 'content',
-        'dependency' => array( 'aplayer_use_local', '!=', 'true', '', 'true' ),
-        'content' => __('Click <a href="./admin.php?iro_act=playlist" target="_blank">here</a> to use the built-in meting-API to get the playlist info file template.Its content will be refreshed after the relevant settings are saved.',
-        'sakurairo_csf'),
-    ),
-
-      array(
-        'id' => 'aplayer_server_proxy',
-        'type' => 'text',
-        'title' => __('Footer Online Music Player Proxy','sakurairo_csf'),
-        'dependency' => array( 'aplayer_use_local', '!=', 'true', '', 'true' ),
-        'desc' => __('Ex. http://127.0.0.1:8080. Reference: https://curl.se/libcurl/c/CURLOPT_PROXY.html','sakurairo_csf'),
-        'default' => ''
-      ),
-
-      array(
-        'id' => 'aplayer_playlistid',
-        'type' => 'text',
-        'title' => __('Footer Online Music Player Songlist ID','sakurairo_csf'),
-        'dependency' => array( 'aplayer_use_local', '!=', 'true', '', 'true' ),
-        'desc' => __('Fill in the song ID, e.g. https://music.163.com/#/playlist?id=5380675133 SongID:5380675133','sakurairo_csf'),
-        'default' => '5380675133'
-      ),
-
-      array(
-        'id' => 'aplayer_order',
-        'type' => 'select',
-        'title' => __('Footer Online Music Player Mode','sakurairo_csf'),
-        'desc' => __('Select music player mode','sakurairo_csf'),
-        'options' => array(
-          'list' => __('List','sakurairo_csf'),
-          'random' => __('Random','sakurairo_csf'),
-        ),
-        'default' => 'list'
-      ),
-
-      array(
-        'id' => 'aplayer_preload',
-        'type' => 'select',
-        'title' => __('Footer Online Music Player Preload','sakurairo_csf'),
-        'desc' => __('Whether to preload songs','sakurairo_csf'),
-        'options' => array(
-          'none' => __('Off','sakurairo_csf'),
-          'metadata' => __('Preload Metadata','sakurairo_csf'),
-          'auto' => __('Auto','sakurairo_csf'),
-        ),
-        'default' => 'auto'
-      ),
-
-      array(
-        'id' => 'aplayer_volume',
-        'type' => 'slider',
-        'title' => __('Default Volume of Footer Online Music Player','sakurairo_csf'),
-        'desc' => __('Slide to adjust, the recommended sliding value range is 0.4-0.6','sakurairo_csf'),
-        'step' => '0.01',
-        'max' => '1',
-        'default' => '0.5'
-      ),
-
-      array(
-        'id' => 'aplayer_cookie',
-        'type' => 'textarea',
-        'title' => __('Netease Cloud Music Cookies','sakurairo_csf'),
-        'dependency' => array( 'aplayer_server', '==', 'netease', '', 'true' ),
-        'desc' => __('If you want to play VIP music on Netease Cloud Music Platform, please fill in your account cookies in this option.','sakurairo_csf'),
       ),
 
       array(
@@ -1688,29 +1586,6 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id' => 'random_graphs_options',
-        'type' => 'select',
-        'title' => __('Cover Random Image Options','sakurairo_csf'),
-        'options' => array(
-          'external_api' => __('External API','sakurairo_csf'),
-          'gallery' => __('Built-in','sakurairo_csf'),
-        ),
-        'dependency' => array( 'cover_switch', '==', 'true', '', 'true' ),
-        'default' => 'external_api'
-      ),
-
-      array(
-        'type'    => 'content',
-        'title' => __('Built-in Gallery controllers','sakurairo_csf'),
-        'content' => __('<a href="./admin.php?iro_act=gallery_init" target="_blank">Initlize/Rebuild index</a> | <a href="./admin.php?iro_act=gallery_webp" target="_blank">Refomart images to webp</a>'
-        . '<br>After initlized,put images in `wp-content/uploads/iro_gallery/img` and then click to rebuild the index.'
-        . '<br>You can use folders to categorize content, but please rebuild the index after the location of the relevant content changes.'
-        . '<br>Please make sure that the working directory is readable and writable when using relevant functions.',
-        'sakurairo_csf'),
-        'dependency' => array( 'random_graphs_options', '==', 'gallery', '', 'true' ),
-      ),
-
-      array(
         'id' => 'random_graphs_mts',
         'type' => 'switcher',
         'title' => __('Cover Random Image Multi-terminal Separation','sakurairo_csf'),
@@ -1724,11 +1599,8 @@ $prefix = 'iro_options';
         'type' => 'text',
         'title' => __('Webp Optimization/External API Desktop Side Random Graphics Address','sakurairo_csf'),
         'desc' => __('Fill in an URL','sakurairo_csf'),
-        'dependency' => array( 
-                              array( 'cover_switch', '==', 'true', '', 'true' ),
-                              array( 'random_graphs_options', '!=', 'gallery', '', 'true' ),
-                        ),
-        'default' => 'https://api.fuukei.org/random-img/default/pc.php',
+        'dependency' => array( 'cover_switch', '==', 'true', '', 'true' ),
+        'default' => 'https://bs.gloxina.com/random?albums=landscape',
         'sanitize' => false,
         'validate' => 'csf_validate_url',
       ),
@@ -1740,10 +1612,9 @@ $prefix = 'iro_options';
         'dependency' => array( 
                               array( 'random_graphs_mts', '==', 'true' ),
                               array( 'cover_switch', '==', 'true', '', 'true' ),
-                              array( 'random_graphs_options', '!=', 'gallery', '', 'true' ),
                         ),
         'desc' => __('Fill in an URL','sakurairo_csf'),
-        'default' => 'https://api.fuukei.org/random-img/default/mobile.php',
+        'default' => 'https://bs.gloxina.com/random?albums=portrait',
         'sanitize' => false,
         'validate' => 'csf_validate_url',
       ),
@@ -2827,66 +2698,6 @@ $prefix = 'iro_options';
         'default' => '40'
       ),
 
-    array(
-      'type' => 'subheading',
-      'content' => __('Bangumi Template Settings','sakurairo_csf'),
-    ),
-
-	  array(
-		'id' => 'bangumi_source',
-		'type' => 'image_select',
-		'title' => __('Bangumi Template Source', 'sakurairo_csf'),
-		'options' => array(
-			'myanimelist' => $vision_resource_basepath . 'options/bangumi_tep_mal.webp',
-      'bangumi' => $vision_resource_basepath . 'options/bangumi_tep_bgm.webp'
-		),
-		'default' => 'bangumi'
-	  ),
-
-	    array(
-		    'id' => 'my_anime_list_username',
-		    'type' => 'text',
-		    'title' => __('My Anime List Username','sakurairo_csf'),
-		    'dependency' => array( 'bangumi_source', '==', 'myanimelist', '', 'true' ),
-		    'desc' => __('Username on https://myanimelist.net/','sakurairo_csf'),
-		    'default' => ''
-	    ),
-
-	    array(
-		    'id' => 'my_anime_list_sort',
-		    'type' => 'radio',
-		    'title' => __('My Anime List Sort','sakurairo_csf'),
-		    'dependency' => array( 'bangumi_source', '==', 'myanimelist', '', 'true' ),
-		    'options' => array(
-			    '1' => __('Status and Last Updated', 'sakurairo_csf'),
-			    '2' => __('Last Updated', 'sakurairo_csf'),
-			    '3' => __('Status', 'sakurairo_csf'),
-		    ),
-		    'default' => '1'
-	    ),
-
-      array(
-        'id' => 'bangumi_id',
-        'type' => 'text',
-        'title' => __('Bangumi Account UID','sakurairo_csf'),
-        'desc' => __('Fill in your Bangumi account ID, e.g. https://bangumi.tv/user/944883, just the number part "944883"','sakurairo_csf'),
-        'dependency' => array( 'bangumi_source', '==', 'bangumi', '', 'true' ),
-        'default' => '944883'
-      ),
-
-      array(
-        'id' => 'bangumi_cache',
-        'type' => 'switcher',
-        'title' => __('Use cached or pre-set responses','sakurairo_csf'),
-        'desc' => __('If the following content is empty, it will be automatically updated on first visit.','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'type'    => 'content',
-        'content' => __('<a href="/wp-admin/admin.php?page=sakurairo_cache_setting" target="_blank">Click here to set cache content</a>','sakurairo_csf'),
-      ),
-
       array(
         'type' => 'subheading',
         'content' => __('Friend Link Template Settings','sakurairo_csf'),
@@ -3084,38 +2895,9 @@ $prefix = 'iro_options';
         'options' => array(
           'off' => __('Off','sakurairo_csf'),
           'iro_captcha' => __('Theme Built in Captcha','sakurairo_csf'),
-          'vaptcha' => __('Vaptcha','sakurairo_csf'),
           'turnstile' => __('Cloudflare Turnstile',"sakurairo_csf")
         ),
         'default' => 'off',
-      ),
-      
-      array(
-        'id' => 'vaptcha_vid',
-        'type' => 'text',
-        'title' => __('Vaptcha VID','sakurairo_csf'),
-        'dependency' => array( 'captcha_select', '==', 'vaptcha', '', 'true' ),
-        'desc' => __('Fill in your Vaptcha VID','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'vaptcha_key',
-        'type' => 'text',
-        'title' => __('Vaptcha KEY','sakurairo_csf'),
-        'dependency' => array( 'captcha_select', '==', 'vaptcha', '', 'true' ),
-        'desc' => __('Fill in your Vaptcha KEY','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'vaptcha_lang',
-        'type' => 'select',
-        'title' => __('Vaptcha Language','sakurairo_csf'),
-        'dependency' => array( 'captcha_select', '==', 'vaptcha', '', 'true' ),
-        'options' => array(
-          'zh-CN' => __('Simplified Chinese','sakurairo_csf'),
-          'en' => __('English','sakurairo_csf'),
-        ),
-        'default' => 'zh-CN',
       ),
 
       array(
@@ -3305,37 +3087,6 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id' => 'gravatar_proxy',
-        'type' => 'select',
-        'title' => __('Gravatar Service Proxy','sakurairo_csf'),
-        'desc' => __('You can select multiple proxy as the Gravatar Service Proxy. By default, Weavatar is used as the Gravatar Service Proxy.','sakurairo_csf'),
-        'options'     => array(
-          'weavatar.com/avatar'  => __('Weavatar Service','sakurairo_csf'),
-          'gravatar.loli.net/avatar'  => __('Loli Net','sakurairo_csf'),
-          'gravatar.com/avatar'  => __('Official','sakurairo_csf'),
-          'custom_proxy_address_of_gravatar' => __('Custom Proxy Address','sakurairo_csf'),
-        ),
-        'default'     => 'weavatar.com/avatar'
-      ),
-
-      array(
-        'id' => 'custom_proxy_address_of_gravatar',
-        'type' => 'text',
-        'title' => __('Custom Proxy Address','sakurairo_csf'),
-        'desc' => __('Enter your Gravatar proxy address without starting with "http(s)://" and ending with "/". Example: gravatar.com/avatar.','sakurairo_csf'),
-        'dependency' => array( 'gravatar_proxy', '==', 'custom_proxy_address_of_gravatar', '', 'true' ),
-        'default'     => 'gravatar.com/avatar'
-      ),
-
-      array(
-        'id' => 'ghcard_proxy',
-        'type' => 'switcher',
-        'title' => __('GitHub repository card proxy','sakurairo_csf'),
-        'desc' => __('Use your server proxy to get the github repository card image so that Chinese users who cannot access vercel.app can see it','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
         'type' => 'subheading',
         'content' => __('Lightbox','sakurairo_csf'),
       ),
@@ -3507,7 +3258,7 @@ $prefix = 'iro_options';
         'type' => 'text',
         'title' => __('Fontawesome Source','sakurairo_csf'),
         'desc' => __('The source link of Fontawesome icons style','sakurairo_csf'),
-        'default' => "https://s4.zstatic.net/ajax/libs/font-awesome/6.7.2/css/all.min.css",
+        'default' => "https://cdn.gloxina.com/sakurairo/font-awesome/6.7.2/css/all.min.css",
       ),
 
       array(
@@ -3568,47 +3319,11 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id' => 'core_library_basepath',
-        'type' => 'switcher',
-        'title' => __('Provide Critical Frontend Resource locally','sakurairo_csf'),
-        'label' => __('Enabeld by default. Critical resources are those resources whose loading performance will have a significant impact on the user experience.','sakurairo_csf'),
-        'default' => true
-      ),
-
-      array(
-        'id' => 'shared_library_basepath',
-        'type' => 'switcher',
-        'title' => __('Provide Other Frontend Resource locally','sakurairo_csf'),
-        'label' => __('Less important frontend resource in the theme\'s folder.','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'id' => 'lib_cdn_path',
-        'type' => 'image_select',
-        'title' => __('Public CDN Basepath','sakurairo_csf'),
-        'label' => __('Control the basepath of Frontend Resource.','sakurairo_csf'),
-        'options'     => array(
-          'https://s.nmxc.ltd/sakurairo/@'  => $vision_resource_basepath . 'options/update_source_wafpro.webp',
-          'https://fastly.jsdelivr.net/gh/mirai-mamori/Sakurairo@'  => $vision_resource_basepath . 'options/update_source_jsd.webp',
-        ),
-        'default'     => 'https://s.nmxc.ltd/sakurairo/@'
-      ),
-
-      array(        
-      'id' => 'external_vendor_lib',
-      'type' => 'switcher',
-      'title' => __('Provide 3rd-party library from Public CDN','sakurairo_csf'),
-      'label' => __('When disabled, 3rd-party dependencies, which have been built to bundles along with themes\'s entry script, will be loaded from the exact same origin with Critical Frontend Resource. ','sakurairo_csf'),
-      'default' => false
-    ),
-
-      array(
         'id' => 'vision_resource_basepath',
         'type' => 'text',
         'title' => __('Vision Resource Basepath','sakurairo_csf'),
         'desc' => __('This link directory structure needs to be consistent with the <a href="https://github.com/Fuukei/Sakurairo_Vision">Sakurairo Vision</a> repository, otherwise some resources 404 may appear.','sakurairo_csf'),
-        'default' => "https://cdn.gloxina.com/sakurairo_vision/"
+        'default' => "https://cdn.gloxina.com/sakurairo/vision/"
       ),
 
       array(

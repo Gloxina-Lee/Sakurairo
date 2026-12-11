@@ -562,13 +562,9 @@ if ( ! class_exists( 'Sakurairo_CSF' ) ) {
       wp_enqueue_style( 'wp-color-picker' );
       wp_enqueue_script( 'wp-color-picker' );
 
-      // Font awesome 4 and 5 loader
-      if ( apply_filters( 'csf_fa4', false ) ) {
-        wp_enqueue_style( 'csf-fa', 'https://s4.zstatic.net/ajax/libs/font-awesome/4.7.0/css/font-awesome'. $min .'.css', array(), '4.7.0', 'all' );
-      } else {
-        wp_enqueue_style( 'csf-fa5', 'https://s4.zstatic.net/ajax/libs/font-awesome/5.15.4/css/all'. $min .'.css', array(), '5.15.5', 'all' );
-        wp_enqueue_style( 'csf-fa5-v4-shims', 'https://s4.zstatic.net/ajax/libs/font-awesome/5.15.4/css/v4-shims'. $min .'.css', array(), '5.15.5', 'all' );
-      }
+      // Font Awesome 6.7.2 loader (self-hosted CDN with v4 shims for CSF compatibility)
+      wp_enqueue_style( 'csf-fa6', 'https://cdn.gloxina.com/sakurairo/font-awesome/6.7.2/css/all.min.css', array(), '6.7.2', 'all' );
+      wp_enqueue_style( 'csf-fa6-v4-shims', 'https://cdn.gloxina.com/sakurairo/font-awesome/6.7.2/css/v4-shims.min.css', array( 'csf-fa6' ), '6.7.2', 'all' );
 
       // Main style
       wp_enqueue_style( 'sakurairo_csf', self::include_plugin_url( 'assets/css/style'. $min .'.css' ), array(), self::$version, 'all' );

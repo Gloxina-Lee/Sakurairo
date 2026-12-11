@@ -5,3 +5,6 @@ attached/
 .codex*
 *.patch
 docker-compose.yml
+
+MODULES.md
+AGENTS.md

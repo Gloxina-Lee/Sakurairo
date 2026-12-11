@@ -141,4 +141,7 @@
     position: sticky;
     top: 125px;
 }
+.csf-nav ul li .csf-arrow:after {
+    font-family: "Font Awesome 6 Free", "Font Awesome 5 Pro", "Font Awesome 5 Free", FontAwesome;
+}
 </style>

@@ -53,10 +53,9 @@ add_action('enqueue_block_editor_assets', 'sakurairo_editor_styles');
 function sakurairo_editor_styles()
 {
     if (defined('IRO_VERSION')) {
-        global $core_lib_basepath;
-        wp_enqueue_style('fontawesome-icons', iro_opt('fontawesome_source', 'https://s4.zstatic.net/ajax/libs/font-awesome/6.7.2/css/all.min.css'), array(), null);
+        wp_enqueue_style('fontawesome-icons', iro_opt('fontawesome_source', 'https://cdn.gloxina.com/sakurairo/font-awesome/6.7.2/css/all.min.css'), array(), null);
     } else {
-        wp_enqueue_style('fontawesome-icons', 'https://s4.zstatic.net/ajax/libs/font-awesome/6.7.2/css/all.min.css', array(), null);
+        wp_enqueue_style('fontawesome-icons', 'https://cdn.gloxina.com/sakurairo/font-awesome/6.7.2/css/all.min.css', array(), null);
     }
     wp_enqueue_style('iro-codes', iro_block_base_url() . 'build/style-index.css', array(), '3.0');
 }
@@ -71,6 +70,11 @@ function iro_load_editor_block()
         iro_block_base_url() . 'build/index.js',
         $asset_file['dependencies'],
         $asset_file['version']
+    );
+    wp_add_inline_script(
+        'iroBlockEditor',
+        "wp.domReady(function(){if(window.wp&&wp.blocks){['sakurairo/vbilibili','sakurairo/ghcard'].forEach(function(n){if(wp.blocks.getBlockType(n)){wp.blocks.unregisterBlockType(n);}});}});",
+        'after'
     );
 }
 

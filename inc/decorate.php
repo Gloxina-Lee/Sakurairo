@@ -242,7 +242,6 @@ body.dark .headertop-down svg path
 body.dark img,
 body.dark .highlight-wrap,
 body.dark iframe,
-body.dark .entry-content .aplayer,
 body.dark .post-thumb video
 {filter:brightness(<?=iro_opt('theme_darkmode_img_bright'); ?>);}
 
@@ -809,38 +808,38 @@ body{
 ?>;
 }
 #video-add{
-    background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/add.svg);
+    background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/add.svg);
 }
 @media (max-width:860px) {
   .headertop.filter-dot::before {
-    background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/grid.png);
+    background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/grid.png);
   }
 }
 .headertop.filter-grid::before {
-  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/grid.png);
+  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/grid.png);
 }
 
 .headertop.filter-dot::before {
-  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/dot.gif);
+  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/dot.gif);
 }
 .loadvideo,.video-play {
-  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/play.svg);
+  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/play.svg);
 }
 
 .video-pause {
-  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/pause.svg);
+  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/pause.svg);
 }
 
 #loading-comments {
-background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/puff-load.svg);
+background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/puff-load.svg);
 }
 
 <?php if (iro_opt('wave_effects', 'true')): ?>
 #banner_wave_1 {
-    background: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/wave1.png) repeat-x;
+    background: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/wave1.png) repeat-x;
 }
 #banner_wave_2 {
-    background: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/')?>basic/wave2.png) repeat-x;
+    background: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/wave2.png) repeat-x;
 }
 .headertop{
     border-radius:0 !important;

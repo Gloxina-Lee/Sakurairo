@@ -350,7 +350,6 @@ function the_video_headPattern(bool $isHls = false)
         $t .= '<h1 class="entry-title search-title"> ' . sprintf(__("Search results for \" %s \"", "sakurairo"), get_search_query()) ./*关于“ '.get_search_query().' ”的搜索结果*/ '</h1>';
     }
     $thubm_image_url = $thubm_image_url . "#lazyload-blur";
-    $thubm_image_url = str_replace(iro_opt('image_cdn'), 'https://cdn.2heng.xin/', $thubm_image_url);
     if (!is_home()) { ?>
         <div class="pattern-center-blank"></div>
         <div class="pattern-center <?php if (is_single()) : echo $center;endif; ?>">
@@ -694,20 +693,6 @@ function change_footer_admin () {return '';}
 add_filter('admin_footer_text', 'change_footer_admin', 9999);  
 function change_footer_version() {return '';}  
 add_filter( 'update_footer', 'change_footer_version', 9999);
-
-//去掉Wordpres挂件
-function disable_dashboard_widgets() {   
-    //remove_meta_box('dashboard_recent_comments', 'dashboard', 'normal');//近期评论 
-    //remove_meta_box('dashboard_recent_drafts', 'dashboard', 'normal');//近期草稿
-    // remove_meta_box('dashboard_primary', 'dashboard', 'core');//wordpress博客  
-    // remove_meta_box('dashboard_secondary', 'dashboard', 'core');//wordpress其它新闻  
-    // remove_meta_box('dashboard_right_now', 'dashboard', 'core');//wordpress概况  
-    //remove_meta_box('dashboard_incoming_links', 'dashboard', 'core');//wordresss链入链接  
-    //remove_meta_box('dashboard_plugins', 'dashboard', 'core');//wordpress链入插件  
-    //remove_meta_box('dashboard_quick_press', 'dashboard', 'core');//wordpress快速发布   
-}  
-add_action('admin_menu', 'disable_dashboard_widgets');
-
 
 /*
  * 打赏

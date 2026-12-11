@@ -7,7 +7,7 @@ function imgError(ele, type) {
             if (_iro.missing_avatars != "") {
                 ele.src = _iro.missing_avatars;
             } else {
-                ele.src = 'https://weavatar.com/avatar/?s=80&d=mm&r=g';
+                ele.src = 'https://secure.gravatar.com/avatar/?s=80&d=mm&r=g';
             }
             break;
         default:

@@ -5,12 +5,9 @@ import { createButterbar } from '../common/butterbar'
 import getqqinfo from './getqqinfo'
 import addComment from './AddComment'
 import { __ } from '../common/sakurairo_global'
-import LoadNextPage from './pagination'
 import debounce from '@mui/utils/debounce'
 import { code_highlight_style } from '../common/code-highlight'
 import initLinkSubmission from './link_form'
-import init_steamCard from './steam_card'
-import ghcardTheme from './ghcard_theme'
 import initTimeArchive from './time_archive'
 import init_comment_captcha from './comment_captcha'
 
@@ -310,12 +307,10 @@ function whileReady() {
     XCS()
     XCP()
     getqqinfo()
-    ghcardTheme()
 }
 function whilePjaxComplete() {
     try {
         article_attach()
-        LoadNextPage();
         tableOfContentScroll(true);
         getqqinfo()
         sm()
@@ -324,7 +319,6 @@ function whilePjaxComplete() {
         resizeTOC()
         apply_post_theme_color();
         initLinkSubmission();
-        init_steamCard();
         initTimeArchive();
         init_comment_captcha();
     } catch (e) {
@@ -334,14 +328,12 @@ function whilePjaxComplete() {
 function whileLoaded() {
     window.addEventListener('popstate', whilePopstate)
     code_highlight_style()
-    LoadNextPage();
     sm()
     tableOfContentScroll(true);
     resizeTOC()
     apply_post_theme_color();
     document.addEventListener('ajax_comment_complete', afterAjaxCommentComplete)
     initLinkSubmission();
-    init_steamCard();
     initTimeArchive();
     init_comment_captcha();
 }

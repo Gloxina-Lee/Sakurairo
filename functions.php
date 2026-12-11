@@ -8,8 +8,6 @@
  * @package iro
  */
 
-include_once('inc/classes/IpLocation.php');
-
 define('IRO_VERSION', wp_get_theme()->get('Version'));
 define('BUILD_VERSION', '3');
 define('INT_VERSION', '20.1.0');
@@ -53,16 +51,11 @@ if (!function_exists('iro_opt_update')) {
     }
 }
 
-// Local music library for APlayer (optional; see user/modules/PLAYLIST.html)
-require get_template_directory() . '/user/modules/local-music.php';
 // Shuoshuo timeline + admin, and archive cache flush button
 require get_template_directory() . '/user/modules/shuoshuo.php';
 require get_template_directory() . '/user/modules/archive-cache.php';
 
-$shared_lib_basepath = iro_opt('shared_library_basepath') ? get_template_directory_uri() : (iro_opt('lib_cdn_path', 'https://fastly.jsdelivr.net/gh/mirai-mamori/Sakurairo@') . IRO_VERSION);
-$core_lib_basepath = iro_opt('dev_mode',false) ? get_template_directory_uri() : 
-                    (iro_opt('core_library_basepath',true) ? get_template_directory_uri() : 
-                    (iro_opt('lib_cdn_path', 'https://fastly.jsdelivr.net/gh/mirai-mamori/Sakurairo@') . IRO_VERSION));
+$core_lib_basepath = get_template_directory_uri();
 
 // 屏蔽php日志信息
 if (iro_opt('php_notice_filter') != 'inner') {
@@ -161,14 +154,6 @@ if (!function_exists('akina_setup')) {
         remove_filter('the_content', 'wptexturize'); 
         remove_action('template_redirect', 'rest_output_link_header', 11);
 
-        function coolwp_remove_open_sans_from_wp_core()
-        {
-            wp_deregister_style('open-sans');
-            wp_register_style('open-sans', false);
-            wp_enqueue_style('open-sans', '');
-        }
-        add_action('init', 'coolwp_remove_open_sans_from_wp_core');
-
         if (!function_exists('disable_emojis')) {
             /**
              * Disable the emoji's
@@ -222,9 +207,6 @@ function i18n_templates_name ($translated_name, $original_name) {
     $template_names = array(
         'Friendly Links Template' => array(
             'zh_CN' => '友情链接模板',
-        ),
-        'Bangumi Template' => array(
-            'zh_CN' => '追番模板',
         ),
         'Archive Template' => array(
             'zh_CN' => '归档模板',
@@ -463,10 +445,9 @@ add_action('after_setup_theme', 'akina_content_width', 0);
 function sakura_scripts()
 {
     global $core_lib_basepath;
-    global $shared_lib_basepath;
 
     // 预加载主要样式文件
-    if(iro_opt('dev_mode',false) == false && iro_opt('core_library_basepath',true) == true) { // 压缩并缓存主题样式
+    if (iro_opt('dev_mode', false) == false) { // 压缩并缓存主题样式
         
         function add_cache_control_header() { // 添加缓存策略
             if ( ! is_user_logged_in() ) {
@@ -494,7 +475,6 @@ function sakura_scripts()
         wp_enqueue_style('iro-dark', $core_lib_basepath . '/css/dark.css', array('iro-css'), IRO_VERSION);
         wp_enqueue_style('iro-responsive', $core_lib_basepath . '/css/responsive.css', array('iro-css'), IRO_VERSION);
         wp_enqueue_style('iro-animation', $core_lib_basepath . '/css/animation.css', array('iro-css'), IRO_VERSION);
-        wp_enqueue_style('iro-templates', $core_lib_basepath . '/css/templates.css', array('iro-css'), IRO_VERSION);
 
         $content_style = (iro_opt('entry_content_style') == 'sakurairo' ? 'sakura' : 'github');
         wp_enqueue_style(
@@ -563,9 +543,9 @@ function sakura_scripts()
         );
     }
     
-    // 平滑滚动脚本优化为延迟加载
+    // 平滑滚动脚本优化为延迟加载（直接走本地主题目录）
     if (iro_opt('smoothscroll_option')) {
-        wp_enqueue_script('SmoothScroll', $shared_lib_basepath . '/js/smoothscroll.js', array(), IRO_VERSION . iro_opt('cookie_version', ''), true);
+        wp_enqueue_script('SmoothScroll', $core_lib_basepath . '/js/smoothscroll.js', array(), IRO_VERSION . iro_opt('cookie_version', ''), true);
     }
 }
 add_action('wp_enqueue_scripts', 'sakura_scripts');
@@ -596,15 +576,6 @@ add_action("wp_enqueue_scripts",function(){
 require get_template_directory() . '/inc/decorate.php';
 require get_template_directory() . '/inc/swicher.php';
 require get_template_directory() . '/inc/api.php';
-
-/**
- * Custom template tags for this theme.
- */
-require get_template_directory() . '/inc/template-tags.php';
-
-// 加载缓存设置页
-
-require get_template_directory() . '/inc/cache_settings.php';
 
 /**
  * Customizer功能
@@ -798,7 +769,7 @@ function get_the_link_items($id = null)
             }
 
             if (empty($bookmark->link_image)) {
-                $bookmark->link_image = 'https://weavatar.com/avatar/?s=80&d=mm&r=g';
+                $bookmark->link_image = 'https://secure.gravatar.com/avatar/?s=80&d=mm&r=g';
             }
             
             // 获取链接状态
@@ -849,22 +820,6 @@ function get_link_items() {
         $result .= get_the_link_items($linkcat->term_id);
     }
     return $result;
-}
-
-/*
- * Gravatar头像使用中国服务器
- */
-function gravatar_cn(string $url): string
-{
-    $gravatar_url = array('0.gravatar.com/avatar', '1.gravatar.com/avatar', '2.gravatar.com/avatar', 'secure.gravatar.com/avatar');
-    if (iro_opt('gravatar_proxy') == 'custom_proxy_address_of_gravatar') {
-        return str_replace($gravatar_url, iro_opt('custom_proxy_address_of_gravatar'), $url);
-    } else {
-        return str_replace($gravatar_url, iro_opt('gravatar_proxy'), $url);
-    }
-}
-if (iro_opt('gravatar_proxy')) {
-    add_filter('get_avatar_url', 'gravatar_cn', 4);
 }
 
 /*
@@ -943,40 +898,6 @@ function unregister_default_widgets()
 }
 add_action("widgets_init", "unregister_default_widgets", 11);
 
-/**
- * Jetpack setup function.
- *
- * See: https://jetpack.com/support/infinite-scroll/
- * See: https://jetpack.com/support/responsive-videos/
- */
-function akina_jetpack_setup()
-{
-    // Add theme support for Infinite Scroll.
-    add_theme_support(
-        'infinite-scroll',
-        array(
-            'container' => 'main',
-            'render' => 'akina_infinite_scroll_render',
-            'footer' => 'page',
-        )
-    );
-
-    // Add theme support for Responsive Videos.
-    add_theme_support('jetpack-responsive-videos');
-}
-add_action('after_setup_theme', 'akina_jetpack_setup');
-
-/**
- * Custom render function for Infinite Scroll.
- */
-function akina_infinite_scroll_render()
-{
-    while (have_posts()) {
-        the_post();
-        get_template_part('tpl/content', is_search() ? 'search' : get_post_format());
-    }
-}
-
 /*
  * 编辑器增强
  */
@@ -1005,7 +926,7 @@ if ($custom_login_switch) {
     // Add custom login styles
     function custom_login() {
         ?>
-        <style type="text/css">body.login{background-image:url('<?php echo DEFAULT_FEATURE_IMAGE(); ?>');background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;}.login h1 a{background-image:url('<?php echo iro_opt('login_logo_img') ?: get_site_icon_url(); ?>') !important;background-size:contain;width:100%;max-height:100px;}.login form{box-shadow:0 1px 30px -4px #e8e8e880;border:1px solid #FFFFFF;background:rgba(255,255,255,0.8);-webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);border-radius:10px;}.login input[type=password],.login input[type=text],.login input[type=email]{background:rgba(255,255,255,0.7);box-shadow:0 1px 30px -4px #e8e8e880;border:1px solid #FFFFFF;-webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);font-size:15px;padding:0.6rem;border-radius:8px;}.login form input[type=checkbox]{width:1rem;height:1rem;min-width:1rem;margin:0 0.25rem 0 0;padding:0;vertical-align:middle;cursor:pointer;background:#fff;border:1px solid #8c8f94;border-radius:4px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}.login form input[type=checkbox]:hover{border-color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;}.login form input[type=checkbox]:focus{outline:2px solid <?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;outline-offset:1px;}.login form input[type=checkbox]:checked{background:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;border-color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;}.wp-core-ui .button-primary,#wp-webauthn{background:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;border-color:transparent;border-radius:6px;padding:1px 18px !important;transition:all 0.3s ease;}.wp-core-ui .button-primary:hover,#wp-webauthn:hover{background:<?php echo iro_opt('theme_skin_matching') ?: '#FF69B4'; ?>;border-color:transparent;transition:all 0.3s ease;}.vaptchaContainer{margin:5px 0 20px;}.login form .forgetmenot{margin-top: 6px;}.login .button.wp-hide-pw .dashicons{color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;}#language-switcher{color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;backdrop-filter:none;-webkit-backdrop-filter:none;}.login #nav{font-size:12px;padding:8px 12px;background:rgba(255,255,255,0.7);box-shadow:0 1px 30px -4px #e8e8e8;border:1px solid #FFFFFF;-webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);width:fit-content;border-radius:8px;margin:auto;margin-top:-13%;}.login #backtoblog{display:none;}.captcha{display:flex !important;align-items:center;margin-bottom:20px !important;margin-top:10px;gap:10px;}.login form input[name=yzm]{margin:0;}.login label{margin-bottom:5px;}.wp-webauthn-notice{height: 40px !important;margin-bottom: 15px;}#wp-webauthn span{color:#fff;}.vp-dark-btn.vp-basic-btn{border-radius: 8px !important;}</style>
+        <style type="text/css">body.login{background-image:url('<?php echo DEFAULT_FEATURE_IMAGE(); ?>');background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;}.login h1 a{background-image:url('<?php echo iro_opt('login_logo_img') ?: get_site_icon_url(); ?>') !important;background-size:contain;width:100%;max-height:100px;}.login form{box-shadow:0 1px 30px -4px #e8e8e880;border:1px solid #FFFFFF;background:rgba(255,255,255,0.8);-webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);border-radius:10px;}.login input[type=password],.login input[type=text],.login input[type=email]{background:rgba(255,255,255,0.7);box-shadow:0 1px 30px -4px #e8e8e880;border:1px solid #FFFFFF;-webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);font-size:15px;padding:0.6rem;border-radius:8px;}.login form input[type=checkbox]{width:1rem;height:1rem;min-width:1rem;margin:0 0.25rem 0 0;padding:0;vertical-align:middle;cursor:pointer;background:#fff;border:1px solid #8c8f94;border-radius:4px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}.login form input[type=checkbox]:hover{border-color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;}.login form input[type=checkbox]:focus{outline:2px solid <?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;outline-offset:1px;}.login form input[type=checkbox]:checked{background:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;border-color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;}.wp-core-ui .button-primary,#wp-webauthn{background:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;border-color:transparent;border-radius:6px;padding:1px 18px !important;transition:all 0.3s ease;}.wp-core-ui .button-primary:hover,#wp-webauthn:hover{background:<?php echo iro_opt('theme_skin_matching') ?: '#FF69B4'; ?>;border-color:transparent;transition:all 0.3s ease;}.vaptchaContainer{margin:5px 0 20px;}.login form .forgetmenot{margin-top: 6px;}.login .button.wp-hide-pw .dashicons{color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;}#language-switcher{color:<?php echo iro_opt('theme_skin') ?: '#FF69B4'; ?>;backdrop-filter:none;-webkit-backdrop-filter:none;}.login #nav{font-size:12px;padding:8px 12px;background:rgba(255,255,255,0.7);box-shadow:0 1px 30px -4px #e8e8e8;border:1px solid #FFFFFF;-webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);width:fit-content;border-radius:8px;margin:auto;margin-top:-13%;}.login #backtoblog{display:none;}.captcha{display:flex !important;align-items:center;margin-bottom:20px !important;margin-top:10px;gap:10px;}.login form input[name=yzm]{margin:0;}.login label{margin-bottom:5px;}.wp-webauthn-notice{height: 40px !important;margin-bottom: 15px;}#wp-webauthn span{color:#fff;}</style>
         <?php
     }
     add_action('login_head', 'custom_login');
@@ -1023,13 +944,6 @@ if ($custom_login_switch) {
     add_filter('login_headerurl', 'custom_loginlogo_url');
 }
 
-//Login message
-//* Add custom message to WordPress login page
-function smallenvelop_login_message($message)
-{
-    return empty($message) ? '<p class="message"><strong>You may try 3 times for every 5 minutes!</strong></p>' : $message;
-}
-
 //Fix password reset bug </>
 function resetpassword_message_fix($message)
 {
@@ -1040,7 +954,7 @@ add_filter('retrieve_password_message', 'resetpassword_message_fix');
 //Fix register email bug </>
 function new_user_message_fix($message)
 {
-    $show_register_ip = '注册IP | Registration IP: ' . get_the_user_ip() . ' (' . \Sakura\API\IpLocationParse::getIpLocationByIp(get_the_user_ip()) . ")\r\n\r\n如非本人操作请忽略此邮件 | Please ignore this email if this was not your operation.\r\n\r\n";
+    $show_register_ip = '注册IP | Registration IP: ' . get_the_user_ip() . "\r\n\r\n如非本人操作请忽略此邮件 | Please ignore this email if this was not your operation.\r\n\r\n";
     $message = str_replace('To set your password, visit the following address:', $show_register_ip . '在此设置密码 | To set your password, visit the following address:', $message);
     $message = str_replace('<', '', $message);
     $message = str_replace('>', "\r\n\r\n设置密码后在此登录 | Login here after setting password: ", $message);
@@ -1358,34 +1272,6 @@ function custom_admin_open_sans_style()
 }
 add_action('admin_head', 'custom_admin_open_sans_style');
 
-// WordPress Custom Font @ Admin
-function custom_admin_open_sans_font()
-{
-    echo '<link href="https://' . iro_opt('gfonts_api', 'fonts.googleapis.com') . '/css?family=Noto+Serif+SC&display=swap" rel="stylesheet">' . PHP_EOL;
-    echo '<style>body, #wpadminbar *:not([class="ab-icon"]), .wp-core-ui, .media-menu, .media-frame *, .media-modal *{font-family: "Noto Serif SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;}</style>' . PHP_EOL;
-}
-add_action('admin_head', 'custom_admin_open_sans_font');
-
-// WordPress Custom Font @ Admin Frontend Toolbar
-function custom_admin_open_sans_font_frontend_toolbar()
-{
-    if (current_user_can('manage_options') && is_admin_bar_showing()) {
-        echo '<link href="https://' . iro_opt('gfonts_api', 'fonts.googleapis.com') . '/css?family=Noto+Serif+SC&display=swap" rel="stylesheet">' . PHP_EOL;
-        echo '<style>#wpadminbar *:not([class="ab-icon"]){font-family: "Noto Serif SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;}</style>' . PHP_EOL;
-    }
-}
-add_action('wp_head', 'custom_admin_open_sans_font_frontend_toolbar');
-
-// WordPress Custom Font @ Admin Login
-function custom_admin_open_sans_font_login_page()
-{
-    if (stripos($_SERVER["SCRIPT_NAME"], strrchr(wp_login_url(), '/')) !== false) {
-        echo '<link href="https://' . iro_opt('gfonts_api', 'fonts.googleapis.com') . '/css?family=Noto+Serif+SC&display=swap" rel="stylesheet">' . PHP_EOL;
-        echo '<style>body{font-family: "Noto Serif SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;}</style>' . PHP_EOL;
-    }
-}
-add_action('login_head', 'custom_admin_open_sans_font_login_page');
-
 // 自动为页面添加description标签
 if (iro_opt('iro_seo','on') != 'off') {
 
@@ -1601,18 +1487,8 @@ function DEFAULT_FEATURE_IMAGE()
         $url = iro_opt('post_cover');
         return $url ? get_random_url($url) : '';
     }
-    //使用内建
-    if (iro_opt('random_graphs_options') == 'gallery') {
-        $url = rest_url('sakura/v1/gallery') . '?img=w';
-        return get_random_url($url);
-    }
-    //使用封面外部
-    if (iro_opt('random_graphs_options') == 'external_api') {
-        $url = iro_opt('random_graphs_link');
-        return $url ? get_random_url($url) : '';
-    }
-    //意外情况
-    $url = iro_opt('random_graphs_link');
+    //使用封面外部api
+    $url = iro_opt('random_graphs_link') ?: 'https://bs.gloxina.com/random?albums=landscape';
     return $url ? get_random_url($url) : '';
 }
 
@@ -1641,23 +1517,6 @@ if (iro_opt('sakura_widget')) {
     }
 }
 
-
-/**
- * 检查数据库是否支持MyISAM引擎
- */
-function check_myisam_support()
-{
-    global $wpdb;
-    $results = $wpdb->get_results("SHOW ENGINES");
-    if (!$results)
-        return false;
-    foreach ($results as $result) {
-        if ($result->Engine == "MyISAM") {
-            return $result->Support == "YES";
-        }
-    }
-    return false;
-}
 
 //rest api支持
 function permalink_tip()
@@ -1713,196 +1572,6 @@ function register_shortcodes() {
         $text = $attributes['content'] ?? '';
 
         return iro_render_notice($type, $text);
-    }
-
-    // gh卡片
-    function iro_render_ghcard($path){
-        if (strpos($path, 'https://github.com/') === 0) {
-            $path = str_replace('https://github.com/', '', $path);
-        }
-
-        if (!preg_match('/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+$/', $path)) {
-            return '<p>' . __('Invalid GitHub repository path:', 'sakurairo') . ' ' . esc_html($path) . '</p>';
-        }
-
-        list($username, $repo) = explode('/', $path, 2);
-
-        $cache_key = 'ghcard_repo_' . md5(strtolower($path));
-        $cache_store_key = 'ghcard_repo_store_' . md5(strtolower($path));
-        $repo_data = get_transient($cache_key);
-        $data_state = $repo_data === false ? 'missing' : 'fresh';
-
-        if ($repo_data === false) {
-            $api_url = sprintf('https://api.github.com/repos/%s/%s', rawurlencode($username), rawurlencode($repo));
-            $response = wp_remote_get($api_url, array(
-                'timeout' => 10,
-                'headers' => array(
-                    'User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0',
-                    'Accept'     => 'application/vnd.github+json'
-                )
-            ));
-
-            if (is_wp_error($response)) {
-                error_log(sprintf('[ghcard] Request error for %s: %s', $path, $response->get_error_message()));
-            } else {
-                error_log(sprintf('[ghcard] API status %s for %s', wp_remote_retrieve_response_code($response), $path));
-                $body = wp_remote_retrieve_body($response);
-                $data = json_decode($body, true);
-
-                if (is_array($data) && empty($data['message'])) {
-                    $repo_data = array(
-                        'full_name'   => $data['full_name'] ?? $path,
-                        'description' => $data['description'] ?? '',
-                        'language'    => $data['language'] ?? '',
-                        'stars'       => intval($data['stargazers_count'] ?? 0),
-                        'forks'       => intval($data['forks_count'] ?? 0),
-                        'issues'      => intval($data['open_issues_count'] ?? 0),
-                        'url'         => $data['html_url'] ?? 'https://github.com/' . $path,
-                        'updated_at'  => $data['pushed_at'] ?? '',
-                    );
-
-                    set_transient($cache_key, $repo_data, $cache_ttl);
-                    update_option($cache_store_key, array(
-                        'data' => $repo_data,
-                        'timestamp' => time(),
-                    ), false);
-                    $data_state = 'fresh';
-                    error_log(sprintf('[ghcard] Cached data for %s', $path));
-                } else {
-                    error_log(sprintf('[ghcard] Unexpected payload for %s: %s', $path, substr($body, 0, 200)));
-                }
-            }
-
-            if (!$repo_data) {
-                $stored = get_option($cache_store_key, false);
-                if ($stored && isset($stored['data'])) {
-                    $repo_data = $stored['data'];
-                    $data_state = 'stale';
-                    error_log(sprintf('[ghcard] Using stale cache for %s', $path));
-                }
-            }
-        }
-
-        if (!$repo_data) {
-            return sprintf(
-                '<div class="ghcard shortcodestyle ghcard--error"><p>%s</p></div>',
-                sprintf(__('Unable to fetch GitHub data for %s at the moment.', 'sakurairo'), esc_html($path))
-            );
-        }
-
-        $language_raw = $repo_data['language'];
-        $language = $language_raw !== '' ? esc_html($language_raw) : __('Unknown', 'sakurairo');
-        $description = $repo_data['description'] !== '' ? esc_html($repo_data['description']) : __('No description provided.', 'sakurairo');
-
-        $updated_markup = '';
-        if (!empty($repo_data['updated_at'])) {
-            $updated_timestamp = strtotime($repo_data['updated_at']);
-            if ($updated_timestamp) {
-                $updated_markup = sprintf(
-                    '<span class="ghcard-updated">%s</span>',
-                    sprintf(
-                        __('Updated %s ago', 'sakurairo'),
-                        human_time_diff($updated_timestamp, current_time('timestamp'))
-                    )
-                );
-            }
-        }
-
-        $language_colors = array(
-            'JavaScript' => '#f7df1e',
-            'TypeScript' => '#3178c6',
-            'PHP'        => '#8993be',
-            'Python'     => '#3776ab',
-            'Ruby'       => '#cc342d',
-            'Go'         => '#00ADD8',
-            'Java'       => '#f89820',
-            'C++'        => '#00599C',
-            'C#'         => '#178600',
-            'C'          => '#555555',
-            'Shell'      => '#89e051',
-            'Swift'      => '#f05138',
-            'Kotlin'     => '#A97BFF'
-        );
-
-        $lang_color = ($language_raw !== '' && isset($language_colors[$language_raw]))
-            ? $language_colors[$language_raw]
-            : 'var(--shortcode-color-accent)';
-
-        $language_markup = sprintf(
-            '<span class="ghcard-language"><span class="ghcard-language-dot" style="background:%s;"></span>%s</span>',
-            esc_attr($lang_color),
-            $language
-        );
-
-        $meta_markup = $updated_markup !== ''
-            ? '<div class="ghcard-meta">' . $updated_markup . '</div>'
-            : '';
-
-        $card_classes = 'ghcard shortcodestyle';
-        if ($data_state === 'stale') {
-            $card_classes .= ' ghcard--stale';
-        }
-
-        $stale_notice = '';
-        if ($data_state === 'stale') {
-            $stored = get_option($cache_store_key, false);
-            $age = '';
-            if ($stored && isset($stored['timestamp'])) {
-                $age = human_time_diff($stored['timestamp'], current_time('timestamp'));
-            }
-            $stale_notice = sprintf('<div class="ghcard-stale-tip">%s</div>',
-                $age ? sprintf(__('Showing cached data (%s old).', 'sakurairo'), esc_html($age)) : __('Showing cached data.', 'sakurairo')
-            );
-        }
-
-        return sprintf(
-            '<div class="%s">
-                <div class="ghcard-header">
-                    <div class="ghcard-title">
-                        <i class="fa-brands fa-github" aria-hidden="true"></i>
-                        <a href="%s" target="_blank" rel="noopener noreferrer">%s</a>
-                    </div>
-                    %s
-                </div>
-                <p class="ghcard-description">%s</p>
-                %s
-                <div class="ghcard-stats">
-                    <span><i class="fa-solid fa-star" aria-hidden="true"></i>%s</span>
-                    <span><i class="fa-solid fa-code-branch" aria-hidden="true"></i>%s</span>
-                    <span><i class="fa-regular fa-circle-dot" aria-hidden="true"></i>%s</span>
-                </div>
-                %s
-            </div>',
-            esc_attr($card_classes),
-            esc_url($repo_data['url']),
-            esc_html($repo_data['full_name']),
-            $language_markup,
-            $description,
-            $meta_markup,
-            number_format_i18n($repo_data['stars']),
-            number_format_i18n($repo_data['forks']),
-            number_format_i18n($repo_data['issues']),
-            $stale_notice
-        );
-    }
-    
-    add_shortcode('ghcard', function($attr, $content = '') {
-        //获取内容
-        $atts = shortcode_atts(array("path" => "mirai-mamori/Sakurairo"), $attr);
-
-        $path = trim($atts['path']);
-
-        return iro_render_ghcard($path);
-    });
-
-    register_block_type('sakurairo/ghcard', [
-        'render_callback' => 'iro_render_ghcard_block',
-    ]);
-    function iro_render_ghcard_block($attributes, $content) {
-
-        $path = $attributes['path'] ?? '';
-
-        return iro_render_ghcard($path);
     }
 
     // 展示卡片
@@ -2040,162 +1709,6 @@ function register_shortcodes() {
         return iro_render_collapse([
             'title' => $attributes['title'] ?? '',
         ], $attributes['content'] ?? $content);
-    }
-
-    // bilibili
-    function iro_render_bilibili($content) {
-        preg_match_all('/av([0-9]+)/', $content, $av_matches);
-        preg_match_all('/BV([a-zA-Z0-9]+)/', $content, $bv_matches);
-        $iframes = '';
-
-        // av号
-        if (!empty($av_matches[1])) {
-            foreach ($av_matches[1] as $av) {
-                $av = intval($av);
-             
-                $iframe_url = 'https://player.bilibili.com/player.html?avid=' . $av . '&page=1&autoplay=0&danmaku=0';
-                $iframe = '<div style="position: relative; padding: 30% 45%;"><iframe src="' . $iframe_url . '" frameborder="no" scrolling="no" sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts" allowfullscreen="allowfullscreen" style="position: absolute; width: 100%; height: 100%; left: 0; top: 0;"> </iframe></div><br>';
-                $iframes .= $iframe;
-            }
-        }
-        // bv号
-        if (!empty($bv_matches[1])) {
-            foreach ($bv_matches[1] as $bv) {
-                 
-                $iframe_url = 'https://player.bilibili.com/player.html?bvid=' . $bv . '&page=1&autoplay=0&danmaku=0';
-                $iframe = '<div style="position: relative; padding: 30% 45%;"><iframe src="' . $iframe_url . '" frameborder="no" scrolling="no" sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts" allowfullscreen="allowfullscreen" style="position: absolute; width: 100%; height: 100%; left: 0; top: 0;"> </iframe></div><br>';
-                $iframes .= $iframe;
-            }
-        }
-        return $iframes;
-    }
-
-    add_shortcode('vbilibili', function ($atts, $content = null) {
-        return iro_render_bilibili($content);
-     });
-
-     register_block_type('sakurairo/vbilibili', [
-        'render_callback' => 'iro_render_bilibili_block',
-    ]);
-    function iro_render_bilibili_block($attributes, $content) {
-        $bid = $attributes['videoId'] ?? '';
-
-        return iro_render_bilibili($bid);
-    }
-
-    function iro_render_steamuser($atts = array(), $content = null) {
-        $key = iro_opt('steam_key');
-        if (empty($key)) {
-            // 多语言支持
-            $lang = get_user_locale();
-            if ($lang == 'en_US' || strpos($lang, 'en_') === 0) {
-                return '<div class="steam-error">Please fill in Steam API KEY in Steam template settings</div>';
-            } else {
-                return '<div class="steam-error">需在Steam模板设置填写Steam API KEY</div>';
-            }
-        }
-        preg_match_all('/\b7656\d{13}\b/', $content, $matches);
-        $output = '<div class="steam-user-card">';
-        foreach ($matches[0] as $steamid) {
-            $url = 'https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=' . $key . '&steamids=' . $steamid;
-            $response = get_transient('steam_stat_'.$steamid);
-            if (!$response) {
-                $response = wp_remote_get($url);
-                set_transient('steam_stat_'.$steamid, $response, 180);
-            }
-            
-            // 添加错误检查，防止WP_Error被当作数组使用
-            if (is_wp_error($response)) {
-                $output .= '<div class="steam-error">API错误: ' . $response->get_error_message() . '</div>';
-                continue;
-            }
-            
-            $data = json_decode($response["body"], true);
-            $player = $data['response']['players'][0] ?? [];
-            
-            // 多语言支持
-            $lang = get_user_locale();
-            $status_text = [
-                'offline' => [
-                    'zh_CN' => '离线',
-                    'en_US' => 'Offline'
-                ],
-                'online' => [
-                    'zh_CN' => '在线',
-                    'en_US' => 'Online'
-                ],
-                'away' => [
-                    'zh_CN' => '离开',
-                    'en_US' => 'Away'
-                ],
-                'unknown' => [
-                    'zh_CN' => '未知状态，请提交issue',
-                    'en_US' => 'Unknown status, please submit an issue'
-                ],
-                'playing' => [
-                    'zh_CN' => '正在玩',
-                    'en_US' => 'Playing'
-                ],
-                'last_online' => [
-                    'zh_CN' => '上次在线',
-                    'en_US' => 'Last online'
-                ],
-                'error' => [
-                    'zh_CN' => 'ID填写错误，请检验',
-                    'en_US' => 'ID error, please check'
-                ]
-            ];
-            
-            $status = match($player['personastate'] ?? 0) {
-                0 => $status_text['offline'][$lang] ?? $status_text['offline']['zh_CN'],
-                1 => $status_text['online'][$lang] ?? $status_text['online']['zh_CN'],
-                3 => $status_text['away'][$lang] ?? $status_text['away']['zh_CN'],
-                default => $status_text['unknown'][$lang] ?? $status_text['unknown']['zh_CN']
-            };
-            
-            if (empty($data['response']['players'][0])) {
-                $output .= '<div class="steam-error">' . ($status_text['error'][$lang] ?? $status_text['error']['zh_CN']) . '</div>';
-            } else {
-                $avatar = esc_attr(substr($player['avatar'], 0, strrpos($player['avatar'], '.')) . '_full' . substr($player['avatar'], strrpos($player['avatar'], '.')));
-                $output .= '<div class="steam-profile">';
-                $output .= '<div class="steam-profile-header">';
-                $output .= '<img class="steam-avatar" src="' . $avatar . '" alt="Steam Avatar">';
-                $output .= '<div class="steam-profile-info">';
-                $output .= '<a href="' . esc_attr($player['profileurl']) . '" target="_blank" class="steam-username"><i class="fa-brands fa-steam"></i> ' . esc_attr($player['personaname']) . '</a>';
-                $output .= '<div class="steam-status status-' . strtolower(str_replace(' ', '-', $status)) . '">' . $status . '</div>';
-                $output .= '</div>'; // .steam-profile-info
-                $output .= '</div>'; // .steam-profile-header
-
-                if(!empty($player['gameextrainfo'])) {
-                    $output .= '<div class="steam-game-info">';
-                    $output .= '<a href="https://store.steampowered.com/app/' . esc_attr($player['gameid']) . '/" target="_blank" class="steam-game-name"><i class="fa-solid fa-gamepad"></i> ' . 
-                        ($status_text['playing'][$lang] ?? $status_text['playing']['zh_CN']) . ': ' . esc_attr($player['gameextrainfo']) . '</a>';
-                    $output .= '<img class="steam-game-banner" src="https://shared.cdn.steamchina.queniuam.com/store_item_assets/steam/apps/' . esc_attr($player['gameid']) . '/header.jpg" alt="Game Banner">';
-                    $output .= '</div>'; // .steam-game-info
-                }
-                
-                if (($player['personastate'] ?? 0) === 0 && isset($player['lastlogoff'])) {
-                    $last_online = wp_date('Y-m-d H:i', $player['lastlogoff']);
-                    $output .= '<div class="steam-last-online"><i class="fa-regular fa-clock"></i> ' . 
-                        ($status_text['last_online'][$lang] ?? $status_text['last_online']['zh_CN']) . '：' . esc_attr($last_online) . '</div>';
-                }
-                
-                $output .= '</div>'; // .steam-profile
-            }
-        }
-        $output .= '</div>'; // .steam-user-card
-        return $output;
-    }
-
-    add_shortcode('steamuser', function ($atts, $content = null) {
-        return iro_render_steamuser($atts, $content);
-    });
-
-    register_block_type('sakurairo/steamuser', [
-        'render_callback' => 'iro_render_steamuser_block',
-    ]);
-    function iro_render_steamuser_block($attributes, $content) {
-        return iro_render_steamuser(array(), $attributes['content'] ?? $content);
     }
 
     function iro_render_checkbox($attr, $content = null) {
@@ -2774,56 +2287,6 @@ if (iro_opt('captcha_select') === 'iro_captcha') {
 
     }
     add_filter('registration_errors', 'registration_CAPTCHA_CHECK', 2, 3);
-} elseif ((iro_opt('captcha_select') === 'vaptcha') && (!empty(iro_opt("vaptcha_vid")) && !empty(iro_opt("vaptcha_key")))) {
-    function vaptchaInit()
-    {
-        include_once('inc/classes/Vaptcha.php');
-        $vaptcha = new Sakura\API\Vaptcha;
-        echo $vaptcha->html();
-        echo $vaptcha->script();
-    }
-    add_action('login_form', 'vaptchaInit');
-
-    function checkVaptchaAction($user, $username = '', $password = '')
-    {
-        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-            return $user;
-        }
-
-        if (!(isset($_POST['vaptcha_token'], $_POST['vaptcha_knock'], $_POST['vaptcha_dfu'], $_POST['vaptcha_ip']))) {
-            return new WP_Error('prooffail', '<strong>错误</strong>：请先进行人机验证');
-        }
-
-        $token = (string) $_POST['vaptcha_token'];
-        $knock = (string) $_POST['vaptcha_knock'];
-        $dfu   = (string) $_POST['vaptcha_dfu'];
-        $ip    = (string) $_POST['vaptcha_ip'];
-
-        // 新版 token 格式：timestamp.token_id.signature（signature 为 64 位 hex）
-        if (!preg_match('/^\d+\.[A-Za-z0-9_-]+\.[a-f0-9]{64}$/i', $token)) {
-            return new WP_Error('prooffail', '<strong>错误</strong>：非法数据');
-        }
-
-        // ip 为签名快照 IP，必须原样参与验签；仅当非空时做格式校验
-        if ($ip !== '' && !filter_var($ip, FILTER_VALIDATE_IP)) {
-            return new WP_Error('prooffail', '<strong>错误</strong>：非法 IP');
-        }
-
-        if (strlen($knock) > 2048 || strlen($dfu) > 2048) {
-            return new WP_Error('prooffail', '<strong>错误</strong>：非法数据');
-        }
-
-        include_once('inc/classes/Vaptcha.php');
-        $vaptcha = new Sakura\API\Vaptcha;
-
-        // 官方推荐：本地 HMAC-SHA256 验签
-        if (!$vaptcha->checkVaptcha($token, $knock, $dfu, $ip)) {
-            return new WP_Error('prooffail', '<strong>错误</strong>：人机验证失败');
-        }
-
-        return $user;
-    }
-    add_filter('authenticate', 'checkVaptchaAction', 20, 3);
 } else if ((iro_opt('captcha_select') === 'turnstile') && (!empty(iro_opt("turnstile_site_key")) && !empty(iro_opt("turnstile_secret_key")))) {
     function turnstile_init() {
         include_once('inc/classes/Turnstile.php');
@@ -3824,62 +3287,4 @@ function iterator_to_string(Iterator $iterator): string
     }
     return $content;
 }
-
-/*GET参数操作*/
-function iro_action_operator()
-{
-    if (!isset($_GET['iro_act']) || empty($_GET['iro_act'])) {
-        return;
-    }
-
-    if (!is_admin() || !current_user_can('manage_options')) {
-        echo __("Access denied.", "sakurairo");
-        return;
-    }
-
-    $direct_info = sanitize_key($_GET['iro_act']);
-
-    switch($direct_info){
-        case 'bangumi' :
-            $direct_url = 'https://api.bgm.tv/v0/users/' . (iro_opt('bangumi_id') ?: '944883') . '/collections';
-            header("Location: $direct_url", true, 302);
-            break;
-
-        case 'mal' :
-            switch (iro_opt('my_anime_list_sort')) {
-                case 1: // Status and Last Updated
-                    $sort = 'order=16&order2=5&status=7';
-                    break;
-                case 2: // Last Updated
-                    $sort = 'order=5&status=7';
-                    break;
-                case 3: // Status
-                    $sort = 'order=16&status=7';
-                    break;
-            }
-            $direct_url = 'https://myanimelist.net/animelist/' . (iro_opt('my_anime_list_username') ?: 'username') . '/load.json?' . $sort;
-            header("Location: $direct_url", true, 302);
-            break;
-
-        case 'playlist' :
-            $direct_url = rest_url('sakura/v1/meting/aplayer') . '?_wpnonce=' . wp_create_nonce('wp_rest') . '&server=' . (iro_opt('aplayer_server') ?: 'netease') . '&type=playlist&id=' . (iro_opt('aplayer_playlistid') ?: '5380675133');
-            header("Location: $direct_url", true, 302);
-            break;
-
-        case 'gallery_init':
-            include_once('inc/classes/gallery.php');
-            $gallery = new Sakura\API\gallery();
-            echo $gallery->init();
-            echo 'Done!';
-            break;
-
-        case 'gallery_webp':
-            include_once('inc/classes/gallery.php');
-            $gallery = new Sakura\API\gallery();
-            echo $gallery->webp();
-            echo 'Done!';
-            break;
-    }
-}
-iro_action_operator();
 

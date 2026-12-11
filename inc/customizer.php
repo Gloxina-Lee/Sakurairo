@@ -75,7 +75,7 @@ $allowed_params = [
 	'iro_subkey'        // key的子键
 ];
 
-$vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/');
+$vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/');
 
 // 分组和设置项部分
 // 分组：每个分组至少包含 id、title、description、所属面板 panel

@@ -23,7 +23,7 @@ function font_end_js_control()
         return get_the_author_meta('display_name', 1);
     };
 
-    $vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/');
+    $vision_resource_basepath = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/');
     $movies = iro_opt('cover_video') ?
         array(
             'url' => iro_opt('cover_video_link'),
@@ -33,11 +33,7 @@ function font_end_js_control()
         )
         : 'close';
     $auto_height = !iro_opt('cover_full_screen') ? 'fixed' : 'auto';
-    if (iro_opt('gravatar_proxy') == 'custom_proxy_address_of_gravatar') {
-        $gravatar_url = iro_opt('custom_proxy_address_of_gravatar') ?: 'secure.gravatar.com/avatar';
-    } else {
-        $gravatar_url = iro_opt('gravatar_proxy') ?: 'secure.gravatar.com/avatar';
-    }
+    $gravatar_url = 'secure.gravatar.com/avatar';
     $lightbox = iro_opt('lightbox');
     $reception_background = iro_opt('reception_background');
     $iro_opt = [
@@ -63,7 +59,6 @@ function font_end_js_control()
         'email_domain' => iro_opt('email_domain', ''),
         'email_name' => iro_opt('email_name', ''),
         'extract_theme_skin' => iro_opt('extract_theme_skin_from_cover', false)?true:false,
-        'ext_shared_lib' => iro_opt('external_vendor_lib'),
         'cookie_version_control' => iro_opt('cookie_version', ''),
         'site_name' => get_bloginfo('name'),
         'author_name' => iro_get_the_author_name(),
@@ -94,37 +89,20 @@ function font_end_js_control()
         'dev_mode' => iro_opt('dev_mode',false) == true ? true : false ,
         'is_admin' => check(current_user_can('manage_options')),
     ];
-    // 判空 empty 如果变量不存在也会返回true
-    if (iro_opt('random_graphs_options') == 'external_api') {
-        //封面随机图api
-        if (wp_is_mobile()) {
-            $iro_opt['cover_api'] = iro_opt('random_graphs_mts') ? iro_opt('random_graphs_link_mobile') : iro_opt('random_graphs_link');
-        } else {
-            $iro_opt['cover_api'] = iro_opt('random_graphs_link');
-        }
+    // 封面随机图外部 API
+    $default_pc_cover = 'https://bs.gloxina.com/random?albums=landscape';
+    $default_mobile_cover = 'https://bs.gloxina.com/random?albums=portrait';
+    if (wp_is_mobile()) {
+        $iro_opt['cover_api'] = iro_opt('random_graphs_mts')
+            ? (iro_opt('random_graphs_link_mobile') ?: $default_mobile_cover)
+            : (iro_opt('random_graphs_link') ?: $default_pc_cover);
     } else {
-        if (wp_is_mobile()) {
-            $iro_opt['cover_api'] = rest_url('sakura/v1/gallery') . '?img=l';
-        } else {
-            $iro_opt['cover_api'] = rest_url('sakura/v1/gallery') . '?img=w';
-        }
+        $iro_opt['cover_api'] = iro_opt('random_graphs_link') ?: $default_pc_cover;
     }
     if ($lightbox === 'lightgallery') {
         # 请务必使用正确标准的json格式
         $lightGallery = str_replace(PHP_EOL, '', iro_opt('lightgallery_option'));
         $iro_opt['lightGallery'] = json_decode($lightGallery, true);
-    }
-    if (iro_opt('aplayer_use_local')) {
-        // 本地曲库（user/modules/local-music.php），优先于在线歌源
-        $iro_opt['float_player_on'] = true;
-        $iro_opt['meting_api_url'] = rest_url('sakura/v1/local-music');
-    } elseif (iro_opt('aplayer_server') != 'off') {
-        $iro_opt['float_player_on'] = true;
-        if (!empty(iro_opt('custom_music_api'))) {
-            $iro_opt['meting_api_url'] = iro_opt('custom_music_api'); //使用外部api/歌单
-        } else {
-            $iro_opt['meting_api_url'] = rest_url('sakura/v1/meting/aplayer'); //使用内建
-        }
     }
     if (iro_opt('code_highlight_method', 'hljs') == 'prism') {
         $iro_opt['code_highlight_prism'] = [

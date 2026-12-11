@@ -428,7 +428,7 @@ if ($need_medals) {
                         if (isset($site_stats['random_link']) && !empty($site_stats['random_link'])):
                             $rl = $site_stats['random_link'];
                             $img = isset($rl->link_image) && !empty($rl->link_image) ? $rl->link_image : 
-                                   'https://weavatar.com/avatar/?s=80&d=mm&r=g'; ?>
+                                   'https://secure.gravatar.com/avatar/?s=80&d=mm&r=g'; ?>
                             <div class="stat-capsule link-capsule">
                             <div class="link-avatar"><img src="<?php echo esc_url($img); ?>" /></div>
                             <div class="link-info">
@@ -490,7 +490,7 @@ if ($need_medals) {
                 // 如果没有图片，使用默认图片
                 if (empty($img)) {
                     if ($default_img_base === null) {
-                        $default_img_base = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo_vision/');
+                        $default_img_base = iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/');
                     }
                     $img = $default_img_base . 'series/exhibition1.webp';
                 }

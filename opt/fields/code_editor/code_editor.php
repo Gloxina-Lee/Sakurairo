@@ -10,9 +10,6 @@
 if ( ! class_exists( 'CSF_Field_code_editor' ) ) {
   class CSF_Field_code_editor extends CSF_Fields {
 
-    public $version = '6.65.7';
-    public $cdn_url = 'https://s4.zstatic.net/ajax/libs/codemirror/';
-
     public function __construct( $field, $value = '', $unique = '', $where = '', $parent = '' ) {
       parent::__construct( $field, $value, $unique, $where, $parent );
     }
@@ -24,7 +21,6 @@ if ( ! class_exists( 'CSF_Field_code_editor' ) ) {
         'lineNumbers'   => true,
         'theme'         => 'default',
         'mode'          => 'htmlmixed',
-        'cdnURL'        => $this->cdn_url . $this->version,
       );
 
       $settings = ( ! empty( $this->field['settings'] ) ) ? $this->field['settings'] : array();
@@ -43,13 +39,18 @@ if ( ! class_exists( 'CSF_Field_code_editor' ) ) {
       // Do not loads CodeMirror in revslider page.
       if ( in_array( $page, array( 'revslider' ) ) ) { return; }
 
-      if ( ! wp_script_is( 'csf-codemirror' ) ) {
-        wp_enqueue_script( 'csf-codemirror', esc_url( $this->cdn_url . $this->version .'/codemirror.min.js' ), array( 'sakurairo_csf' ), $this->version, true );
-        wp_enqueue_script( 'csf-codemirror-loadmode', esc_url( $this->cdn_url . $this->version .'/addon/mode/loadmode.min.js' ), array( 'csf-codemirror' ), $this->version, true );
+      // 使用 WordPress 内置 wp-codemirror（已打包 htmlmixed/css/js/xml 等模式，无需外部 CDN）
+      if ( ! wp_script_is( 'wp-codemirror' ) ) {
+        wp_enqueue_script( 'wp-codemirror' );
+        wp_add_inline_script(
+          'wp-codemirror',
+          'if (window.wp && window.wp.CodeMirror) { window.CodeMirror = window.CodeMirror || window.wp.CodeMirror; window.CodeMirror.autoLoadMode = function () {}; }',
+          'after'
+        );
       }
 
-      if ( ! wp_style_is( 'csf-codemirror' ) ) {
-        wp_enqueue_style( 'csf-codemirror', esc_url( $this->cdn_url . $this->version .'/codemirror.min.css' ), array(), $this->version );
+      if ( ! wp_style_is( 'wp-codemirror' ) ) {
+        wp_enqueue_style( 'wp-codemirror' );
       }
 
     }

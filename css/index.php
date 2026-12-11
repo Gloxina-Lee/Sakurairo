@@ -8,8 +8,7 @@ $style_files = [
     'shortcodes.css',
     'dark.css',
     'responsive.css',
-    'animation.css',
-    'templates.css'
+    'animation.css'
 ];
 
 if (isset($_GET['sakura_header'])) {

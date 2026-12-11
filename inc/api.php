@@ -10,12 +10,8 @@
 /**
  * Classes
  */
-include_once('classes/Aplayer.php');
 include_once('classes/Cache.php');
-include_once('classes/gallery.php');
 include_once('classes/Captcha.php');
-include_once('classes/MyAnimeList.php');
-include_once('classes/bangumi.php');
 use Sakura\API\Cache;
 use Sakura\API\Captcha;
 
@@ -26,24 +22,6 @@ add_action('rest_api_init', function () {
     register_rest_route('sakura/v1', '/cache_search/json', array(
         'methods' => 'GET',
         'callback' => 'cache_search_json',
-        'permission_callback' => '__return_true'
-    )
-    );
-    register_rest_route('sakura/v1', '/gallery', array(
-        'methods' => 'GET',
-        'callback' => [new \Sakura\API\gallery(), 'get_image'],
-        'permission_callback' => '__return_true'
-    )
-    );
-    register_rest_route('sakura/v1', '/bangumi', array(
-        'methods' => 'POST',
-        'callback' => 'bgm_bangumi',
-        'permission_callback' => '__return_true'
-    )
-    );
-    register_rest_route('sakura/v1', '/meting/aplayer', array(
-        'methods' => 'GET',
-        'callback' => 'meting_aplayer',
         'permission_callback' => '__return_true'
     )
     );
@@ -114,61 +92,6 @@ function cache_search_json(WP_REST_Request $request)
         )
     );
     return $result;
-}
-
-function bgm_bangumi(WP_REST_Request $request)
-{
-    if (!sakura_verify_rest_request_nonce($request)) {
-        $response = array(
-            'status' => 418,
-            'success' => false,
-            'message' => 'Unauthorized client.'
-        );
-        return new WP_REST_Response($response, 418);
-    }
-    $userID = sanitize_text_field($request->get_param('userID'));
-    $page = intval($request->get_param('page')) ?: 1;
-    $bgmList = new \Sakura\API\BangumiList();
-    return $bgmList->get_bgm_items($userID, $page);
-}
-
-function meting_aplayer(WP_REST_Request $request)
-{
-    $type = sanitize_text_field($request->get_param('type'));
-    $id = sanitize_text_field($request->get_param('id'));
-    $wpnonce = sanitize_text_field($request->get_param('_wpnonce')) ?: null;
-    $meting_nonce = sanitize_text_field($request->get_param('meting_nonce')) ?: null;
-
-    // 必须提供至少一个有效 nonce，否则拒绝
-    $wpnonce_valid = $wpnonce && wp_verify_nonce($wpnonce, 'wp_rest');
-    $meting_nonce_valid = $meting_nonce && wp_verify_nonce($meting_nonce, $type . '#:' . $id);
-
-    if (!$wpnonce_valid && !$meting_nonce_valid) {
-        $output = array(
-            'status' => 403,
-            'success' => false,
-            'message' => 'Unauthorized client.'
-        );
-        $response = new WP_REST_Response($output, 403);
-    } else {
-        $Meting_API = new \Sakura\API\Aplayer();
-        $data = $Meting_API->get_data($type, $id);
-        if ($type === 'playlist') {
-            $response = new WP_REST_Response($data, 200);
-            // 不要缓存过久：链接里的 nonce 会过期，导致 LRC/音频 403
-            $response->set_headers(array('cache-control' => 'private, max-age=300'));
-        } elseif ($type === 'lyric') {
-            $response = new WP_REST_Response();
-            $response->set_headers(array('cache-control' => 'max-age=600'));
-            $response->set_headers(array('Content-Type' => 'text/plain; charset=utf-8'));
-            $response->set_data($data);
-        } else {
-            $response = new WP_REST_Response();
-            $response->set_status(301);
-            $response->header('Location', esc_url_raw($data));
-        }
-    }
-    return $response;
 }
 
 function create_CAPTCHA()

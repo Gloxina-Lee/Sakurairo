@@ -41,25 +41,3 @@ const currentCDN = { raw: CDN_LIST[currentCDNIndex] }
  * @returns 从当前cdn访问该文件的url
  */
 export const resolvePath = (relativePath: string, packageName: string, version?: string) => String.raw(currentCDN, packageName, version || PKG_INFO[packageName] || 'latest', relativePath)
-
-export const importExternal = (path: string, packageName: string, version?: string) => {
-    const id = `${packageName}${version ? '@' + version : ''}${path}`
-    if (document.getElementById(id)) { // 避免重复加载
-        return Promise.resolve()
-    }
-    const script = document.createElement('script')
-    script.id = id
-    script.src = resolvePath(path, packageName, version)
-    script.async = true
-    //TODO: 超时处理
-    return new Promise<void>((resolve, reject) => {
-        script.onload = () => resolve()
-        script.onerror = () => {
-            script.remove() // 允许下次尝试
-            reject(new Error(packageName + "加载失败"))
-        }
-        document.body.append(script)
-    }).finally(() => {
-        script.onload = script.onerror = null//据说ie上会内存泄露
-    })
-}

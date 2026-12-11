@@ -1,4 +1,32 @@
-import { resolvePath } from '../../common/npmLib'
+const MATHJAX_SCRIPT_URL = 'https://cdn.gloxina.com/sakurairo/tex.js'
+const MATHJAX_FONT_URL = 'https://cdn.gloxina.com/sakurairo/MathJax'
+
+let mathjaxLoadPromise: Promise<void> | null = null
+
+function loadMathJaxScript(): Promise<void> {
+    if (mathjaxLoadPromise) {
+        return mathjaxLoadPromise
+    }
+    mathjaxLoadPromise = new Promise<void>((resolve, reject) => {
+        const existing = document.getElementById('iro-mathjax-script') as HTMLScriptElement | null
+        if (existing) {
+            resolve()
+            return
+        }
+        const script = document.createElement('script')
+        script.id = 'iro-mathjax-script'
+        script.src = MATHJAX_SCRIPT_URL
+        script.async = true
+        script.onload = () => resolve()
+        script.onerror = () => {
+            script.remove()
+            mathjaxLoadPromise = null
+            reject(new Error('MathJax 加载失败'))
+        }
+        document.head.appendChild(script)
+    })
+    return mathjaxLoadPromise
+}
 
 export default async function math() {
     if (_iro.theme_mathjax &&
@@ -16,16 +44,23 @@ export default async function math() {
                     typeset: false,           // Perform initial typeset?
                 },
                 chtml: {
-                    fontURL: resolvePath('es5/output/chtml/fonts/woff-v2', 'mathjax'),
-                    mathmlSpacing: true// true for MathML spacing rules, false for TeX rules
+                    fontURL: MATHJAX_FONT_URL,
+                    mathmlSpacing: true       // true for MathML spacing rules, false for TeX rules
                 }
             }
             //@ts-ignore
             window.MathJax = mathjaxConfig
         }
+        await loadMathJaxScript()
         //@ts-ignore
-        await import('mathjax/es5/tex-mml-chtml')
+        if (window.MathJax?.startup?.promise) {
+            //@ts-ignore
+            await window.MathJax.startup.promise
+        }
         //@ts-ignore
-        window.MathJax.typesetPromise()
+        if (typeof window.MathJax?.typesetPromise === 'function') {
+            //@ts-ignore
+            await window.MathJax.typesetPromise()
+        }
     }
 }
