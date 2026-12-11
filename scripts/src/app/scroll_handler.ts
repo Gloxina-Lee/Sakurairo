@@ -3,41 +3,27 @@ import { isMobile } from "./mobile"
  * 根据滚动位置调整UI显示
  */
 export default function scrollHandler() {
-    const skinMenu = document.querySelector(".skin-menu")
     const changskin = document.querySelector<HTMLElement>("#changskin")
     const mb_to_top = document.querySelector<HTMLElement>("#moblieGoTop")
     const common = (scrollTop: number) => {
         //NH
         const cssText = scrollTop > 20 ? "scale(1)" : "scale(0)"
-        mb_to_top.style.transform = cssText;
-        changskin.style.transform = cssText;
+        if (mb_to_top) mb_to_top.style.transform = cssText;
+        if (changskin) changskin.style.transform = cssText;
     }
 
     if (isMobile()) {
         const smallScreenHandler = () => {
-            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop           
-            skinMenu && skinMenu.classList.remove("show")
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop
             common(scrollTop)
         }
         window.addEventListener("scroll", smallScreenHandler)
     } else {
-        const cached = document.getElementById('bar')      
+        const cached = document.getElementById('bar')
         const recalcuScrollbar = (scrollTop: number) => {
             const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight
             const result = Math.round(scrollTop / (scrollHeight - window.innerHeight) * 100)
-            cached.style.width = result + '%';
-            /* switch (true) {
-                case (result <= 19): c = '#cccccc'; break;
-                case (result <= 39): c = '#50bcb6'; break;
-                case (result <= 59): c = '#85c440'; break;
-                case (result <= 79): c = '#f2b63c'; break;
-                case (result <= 99): c = '#FF0000'; break;
-                case (result == 100): c = '#5aaadb'; break;
-                default: c = "orange";
-            }
-            cached.style.background = c; */
-            //炫彩scrollbar好像不是很好看，又被php那边的样式强制覆盖了，就先注释掉
-            skinMenu && skinMenu.classList.remove("show");
+            if (cached) cached.style.width = result + '%';
         }
         const largeScreenHandler = () => {
             const scrollTop = document.documentElement.scrollTop || document.body.scrollTop

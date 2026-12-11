@@ -434,17 +434,6 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id'         => 'choice_of_nav_style',
-        'type'       => 'image_select',
-        'title'      => __('Nav Menu Style','sakurairo_csf'),
-        'options'    => array(
-          'iro' => $vision_resource_basepath . 'options/nav_menu_style_Island.webp',
-          'sakura' => $vision_resource_basepath . 'options/nav_menu_style_bar.webp',
-        ),
-        'default'    => 'center',
-      ),
-
-      array(
         'id'         => 'nav_menu_style',
         'type'       => 'select',
         'title'      => __('Spirit Island Nav Style','sakurairo_csf'),
@@ -453,7 +442,6 @@ $prefix = 'iro_options';
           'space-between' => __('Dispersed','sakurairo_csf'),
         ),
         'default'    => 'center',
-        'dependency' => array( 'choice_of_nav_style', '==', 'iro', '', 'true' ),
       ),
 
       array(
@@ -465,49 +453,6 @@ $prefix = 'iro_options';
         'max' => '50',
         'default' => '50',
        ),
-
-      array(
-        'id' => 'sakura_nav_style',
-        'type' => 'fieldset',
-        'title' => __('Classic Nav Style','sakurairo_csf'),
-        'dependency' => array( 'choice_of_nav_style', 'any', 'sakura,sakurairo', '', 'true' ),
-        'fields' => array(
-          array(
-            'id' => 'style',
-            'type' => 'select',
-            'title' => __('Apperance Style','sakurairo_csf'),
-            'options'    => array(
-              'sakura' => __('Loose','sakurairo_csf'),
-              'sakurairo' => __('Standered','sakurairo_csf'),
-            ),
-          ),
-          array(
-            'id' => 'distribution',
-            'type' => 'select',
-            'title' => __('Nav Menu Options Display Method','sakurairo_csf'),
-            'options'    => array(
-              'left' => __('Keep to the left','sakurairo_csf'),
-              'right' => __('Keep to the right','sakurairo_csf'),
-              'center' => __('Always centered','sakurairo_csf'),
-            ),
-          ),
-          array(
-            'id' => 'option_spacing',
-            'type' => 'slider',
-            'title' => __('Menu option left and right spacing','sakurairo_csf'),
-            'desc'    => __('You can manually adjust the option spacing to achieve more distribution effects, the default is 14','sakurairo_csf'),
-            'step' => '1',
-            'unit' => 'px',
-            'min' => '1',
-            'max' => '150',
-          ),
-        ),
-        'default' => array(
-          'style' => 'sakura',
-          'distribution'    => 'right',
-          'option_spacing' => '14',
-        ),
-      ),
 
       array(
         'id' => 'nav_menu_font',
@@ -1436,7 +1381,7 @@ $prefix = 'iro_options';
       array(
         'id' => 'random_graphs_link',
         'type' => 'text',
-        'title' => __('Webp Optimization/External API Desktop Side Random Graphics Address','sakurairo_csf'),
+        'title' => get_user_locale() === 'zh_CN' ? '外部 API 桌面端随机图片地址' : 'External API Desktop Side Random Image Address',
         'desc' => __('Fill in an URL','sakurairo_csf'),
         'dependency' => array( 'cover_switch', '==', 'true', '', 'true' ),
         'default' => 'https://bs.gloxina.com/random?albums=landscape',
@@ -1890,18 +1835,6 @@ $prefix = 'iro_options';
         'title' => __('Area Title Font','sakurairo_csf'),
         'desc' => __('Fill in the font name. For example: Noto Serif SC','sakurairo_csf'),
         'default' => 'Noto Serif SC'
-      ),
-
-      array(
-        'id' => 'area_title_text_align',
-        'type' => 'image_select',
-        'title' => __('Area Title Alignment','sakurairo_csf'),
-        'options' => array(
-          'left' => $vision_resource_basepath . 'options/area_title_text_left.webp',
-          'right' => $vision_resource_basepath . 'options/area_title_text_right.webp',
-          'center' => $vision_resource_basepath . 'options/area_title_text_center.webp',
-        ),
-        'default' => 'left'
       ),
   
     )
@@ -2479,18 +2412,6 @@ $prefix = 'iro_options';
       array(
         'type' => 'subheading',
         'content' => __('Friend Link Template Settings','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'friend_link_align',
-        'type' => 'image_select',
-        'title' => __('Friend Link Template Unit Alignment','sakurairo_csf'),
-        'options'     => array(
-          'left'  => $vision_resource_basepath . 'options/friend_link_left.webp',
-          'right'  => $vision_resource_basepath . 'options/friend_link_right.webp',
-          'center'  => $vision_resource_basepath . 'options/friend_link_center.webp',
-        ),
-        'default'     => 'left'
       ),
 
       array(

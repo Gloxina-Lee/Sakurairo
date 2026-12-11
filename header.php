@@ -154,12 +154,7 @@ header('X-Frame-Options: SAMEORIGIN');
     <div class="scrollbar" id="bar"></div>
 
     <!-- 导航菜单 -->
-     <?php if(iro_opt('choice_of_nav_style') == 'sakura'){
-        get_template_part('layouts/' . 'sakura_header');
-     } else {
-        $show_search = (bool)iro_opt('nav_menu_search');
-    ?>
-    
+    <?php $show_search = (bool)iro_opt('nav_menu_search'); ?>
     <header class="site-header no-select" role="banner">
         <?php //移动端结构开始 ?>
         <div class="mo-nav-button">
@@ -272,9 +267,6 @@ header('X-Frame-Options: SAMEORIGIN');
         <?php endif; ?>
     </header>
     <!-- 导航菜单结束 -->
-     <?php
-     }
-     ?>
      
     <section id="main-container">
         <?php

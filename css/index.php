@@ -11,9 +11,6 @@ $style_files = [
     'animation.css'
 ];
 
-if (isset($_GET['sakura_header'])) {
-    $style_files[] = 'sakura_header.css';
-}
 if (isset($_GET['wave'])) {
     $style_files[] = 'wave.css';
 }

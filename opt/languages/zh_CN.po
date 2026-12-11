@@ -2070,8 +2070,8 @@ msgid ""
 msgstr "默认开启，桌面端和移动端会分别使用不同的随机图片地址"
 
 #: options/theme-options.php:1720
-msgid "Webp Optimization/External API Desktop Side Random Graphics Address"
-msgstr "Webp 优化/外部 API 桌面端随机图片地址"
+msgid "External API Desktop Side Random Image Address"
+msgstr "外部 API 桌面端随机图片地址"
 
 #: options/theme-options.php:1721 options/theme-options.php:1740
 msgid "Fill in an URL"

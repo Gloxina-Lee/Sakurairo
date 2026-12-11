@@ -95,16 +95,6 @@ $sections = [
 				'default'  => __('<p>You can edit your nav menu options <a href="/wp-admin/nav-menus.php">here</a></p>','Sakurairo_C'),
 			],
 			[
-				'type'     => 'radio_image',
-				'settings' => 'choice_of_nav_style',
-				'iro_key'  => 'choice_of_nav_style',
-				'label'    => esc_html__( 'Nav Menu Style', 'Sakurairo_C' ),
-				'choices'     => [
-					'iro' => $vision_resource_basepath . 'options/nav_menu_style_Island.webp',
-					'sakura' => $vision_resource_basepath . 'options/nav_menu_style_bar.webp',
-				],
-			],
-			[
 				'type'     => 'select',
 				'settings' => 'nav_menu_style',
 				'iro_key'  => 'nav_menu_style',
@@ -112,13 +102,6 @@ $sections = [
 				'choices'     => [
 					'center' => __('Always centered','Sakurairo_C'),
 					'space-between' => __('Dispersed','Sakurairo_C'),
-				],
-				'active_callback' => [
-					[
-						'setting'  => 'choice_of_nav_style',
-						'operator' => '==',
-						'value'    => 'iro',
-					]
 				],
 			],
 			[
@@ -145,78 +128,6 @@ $sections = [
 						'value_pattern' => '$px !important',
 					),
 				)
-			],
-			[
-				'type'     => 'select',
-				'settings' => 'sakura_nav_style_style',
-				'label'    => esc_html__( 'Classic Nav Style', 'Sakurairo_C' ),
-				'iro_key'  => 'sakura_nav_style',
-				'iro_subkey'  => 'style',
-				'choices'     => [
-					'sakura' => __('Loose','Sakurairo_C'),
-					'sakurairo' => __('Standered','Sakurairo_C'),
-				],
-				'active_callback' => [
-					[
-						'setting'  => 'choice_of_nav_style',
-						'operator' => '!=',
-						'value'    => 'iro',
-					]
-				],
-			],
-			[
-				'type'     => 'select',
-				'settings' => 'sakura_nav_style_distribution', //分布
-				'label'    => esc_html__( 'Nav Menu Options Display Method', 'Sakurairo_C' ),
-				'iro_key'  => 'sakura_nav_style',
-				'iro_subkey'  => 'distribution',
-				'choices'     => [
-					'left' => __('Keep to the left','Sakurairo_C'),
-					'right' => __('Keep to the right','Sakurairo_C'),
-					'center' => __('Always centered','Sakurairo_C'),
-				],
-				'active_callback' => [
-					[
-						'setting'  => 'choice_of_nav_style',
-						'operator' => '!=',
-						'value'    => 'iro',
-					]
-				],
-				'transport'   => 'postMessage',
-				'output' => array(
-					array(
-						'element'  => '.menu-wrapper .sakura_nav .menu',
-						'property' => 'justify-content',
-						'value_pattern' => '$ !important',
-					),
-				)
-			],
-			[
-				'type'     => 'slider',
-				'settings' => 'sakura_nav_style_option_spacing',
-				'label'    => esc_html__( 'Menu option left and right spacing', 'Sakurairo_C' ),
-				'iro_key'  => 'sakura_nav_style',
-				'iro_subkey'  => 'option_spacing',
-				'active_callback' => [
-					[
-						'setting'  => 'choice_of_nav_style',
-						'operator' => '!=',
-						'value'    => 'iro',
-					]
-				],
-				'transport'   => 'auto',
-				'choices'     => [
-					'min'  => 1,
-					'max'  => 150,
-					'step' => 1,
-				],
-				'output' => array(
-					array(
-						'element'  => 'nav ul li',
-						'property' => 'margin', 
-						'value_pattern' => '0 $px !important',
-					),
-				),
 			],
 			[
 				'type'     => 'text',
@@ -1050,25 +961,6 @@ $sections = [
 					array(
 						'element'  => array('h1.fes-title','h1.main-title'),
 						'property' => 'font-family',
-						'value_pattern' => '$ !important',
-					),
-				)
-			],
-			[
-				'type'     => 'radio_image',
-				'settings' => 'area_title_text_align',
-				'iro_key'  => 'area_title_text_align',
-				'label'    => esc_html__( 'Area Title Alignment', 'Sakurairo_C' ),
-				'transport'   => 'auto',
-				'choices'     => [
-					'left' => $vision_resource_basepath . 'options/area_title_text_left.webp',
-					'right' => $vision_resource_basepath . 'options/area_title_text_right.webp',
-					'center' => $vision_resource_basepath . 'options/area_title_text_center.webp',
-				],
-				'output' => array(
-					array(
-						'element'  => array('h1.fes-title','h1.main-title'),
-						'property' => 'justify-content',
 						'value_pattern' => '$ !important',
 					),
 				)

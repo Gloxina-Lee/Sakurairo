@@ -1,7 +1,6 @@
 import { get, set, del } from './cache'
 import { Accept_Image } from './compatibility';
 import { __ } from '../common/sakurairo_global';
-import { isMobile } from './mobile';
 import { createButterbar } from '../common/butterbar';
 import { noop } from '../common/util';
 let bgn = 1;
@@ -43,12 +42,7 @@ export const getCurrentBG: () => (string | void) = _iro.site_bg_as_cover ? () =>
 
 function getAPIPath(useBGN = false) {
     const cover_api_url = new URL(_iro.cover_api)
-    if (isMobile() && _iro.random_graphs_mts == true) {
-        cover_api_url.searchParams.set('type', 'mobile')
-        return cover_api_url.toString() + (useBGN ? "&" + bgn : '')
-    } else {
-        return cover_api_url.toString() + (useBGN ? (cover_api_url.search === '' ? "?" : '&') + bgn : '');
-    }
+    return cover_api_url.toString() + (useBGN ? (cover_api_url.search === '' ? "?" : '&') + bgn : '');
 }
 export const getCoverPath = _iro.cache_cover ? (useBGN = false) =>
     get('cover').then(coverBG => {

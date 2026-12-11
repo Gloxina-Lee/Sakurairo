@@ -49,6 +49,7 @@ span.linkss-title {
 .links ul li {
     width: 23.1%;
     float: left;
+    text-align: center;
     box-shadow: 0 1px 30px -4px var(--link-card-shadow);
     background: var(--link-card-bg);
     padding: 12px;
@@ -72,12 +73,14 @@ span.linkss-title {
 /* 卡片内部图片样式 */
 .link-avatar-wrapper {
     position: relative;
-    display: inline-block;
-    margin: 3px 3px 0;
+    display: block;
+    text-align: center;
+    margin: 0 auto;
+    width: fit-content;
 }
 
 .links ul li img {
-    float: left;
+    float: none;
     opacity: 1;
     transform: rotate(0);
     -webkit-transform: rotate(0);
@@ -468,33 +471,6 @@ body.dark .captcha-container input {
         font-size: 16px;
     }
 }
-
-<?php
-$link_align = iro_opt('friend_link_align', 'left');
-if ($link_align == 'right' || $link_align == 'center') {
-	echo "span.sitename {
-		margin-bottom: 0px;
-		margin-top: 8px;
-	}
-	li.link-item {
-		text-align: {$link_align};
-	}
-	.links ul li img {
-		float: none;
-	}
-	.link-avatar-wrapper {
-		display: block;
-		text-align: {$link_align};
-		margin: 0 auto;
-	}";
-	
-	if ($link_align == 'center') {
-		echo ".link-avatar-wrapper {
-			width: fit-content;
-		}";
-	}
-}
-?>
 </style>
 
 	<?php while (have_posts()) : the_post(); ?>

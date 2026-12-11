@@ -51,7 +51,9 @@
   </section><!-- #section -->
   
   <button id="moblieGoTop" title="<?php esc_attr_e('Go to top', 'sakurairo'); ?>"><i class="fa-solid fa-caret-up fa-lg"></i></button>
-  <button id="changskin" title="<?php esc_attr_e('Control Panel', 'sakurairo'); ?>"><i class="fa-solid fa-compass-drafting fa-lg fa-flip"></i></button>
+  <?php if (iro_opt('widget_daynight', 'true')): ?>
+    <button id="changskin" title="<?php echo esc_attr(get_user_locale() === 'zh_CN' ? '切换日间/夜间模式' : 'Toggle Light/Dark Mode'); ?>" aria-label="<?php echo esc_attr(get_user_locale() === 'zh_CN' ? '切换日间/夜间模式' : 'Toggle Light/Dark Mode'); ?>"><i class="fa-regular fa-moon fa-lg fa-fw"></i></button>
+  <?php endif; ?>
 
   <!-- search start -->
   <dialog class="dialog-search-form">
@@ -85,27 +87,6 @@
   <!-- search end -->
 
 <?php wp_footer(); ?>
-<div class="skin-menu no-select">
-  <?php if (iro_opt('sakura_widget')): ?>
-    <aside id="iro-widget" class="widget-area" role="complementary">
-      <div class="sakura_widget">
-        <?php if (function_exists('dynamic_sidebar') && dynamic_sidebar('sakura_widget')): endif; ?>
-      </div>
-    </aside>
-  <?php endif; ?>
-  <div class="theme-controls row-container">
-    <?php if (iro_opt('widget_daynight', 'true')): ?>
-      <ul class="menu-list">
-        <li id="white-bg" title="<?php esc_attr_e('Light Mode', 'sakurairo'); ?>">
-          <i class="fa-regular fa-sun"></i>
-        </li><!--Default-->
-        <li id="dark-bg" title="<?php esc_attr_e('Dark Mode', 'sakurairo'); ?>">
-          <i class="fa-regular fa-moon"></i>
-        </li><!--Night-->
-      </ul>
-    <?php endif; ?>
-  </div>
-</div>
 
 <?php echo iro_opt('footer_addition', ''); ?>
 </body>

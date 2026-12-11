@@ -46,8 +46,8 @@ import { initThemeColor, updateThemeSkin } from './theme-color'
 import initEffect from './effect'
 import { initIsMobileCache, isMobile } from './mobile'
 import scrollHandler from './scroll_handler'
-import { checkDarkModeSetting, } from './darkmode'
-import { addSkinMenuListener, auto_height, bgButtonAddListener, CE, checkCoverBackground, closeSkinMenu, MN, PE, timeSeriesReload, collapseMenu } from './func'
+import { checkDarkModeSetting, isInDarkMode, turnOffDarkMode, turnOnDarkMode } from './darkmode'
+import { auto_height, bgButtonAddListener, CE, checkCoverBackground, MN, PE, timeSeriesReload, collapseMenu } from './func'
 import initTypedJs from './typed'
 import add_copyright from './copyright'
 import initFooter from './footer'
@@ -113,14 +113,27 @@ ready(function () {
                 if (bgUrl) updateThemeSkin(bgUrl)
             }
         })
-    addSkinMenuListener();
-    //let checkskin_bg = (a) => a == "none" ? "" : a;
-    let changskin = document.querySelector("#changskin"),
-        close_SkinMenu = document.querySelector(".skin-menu #close-skinMenu");
+    const updateThemeToggleButton = (dark) => {
+        const btn = document.querySelector("#changskin");
+        if (!btn) return;
+        const icon = btn.querySelector("i");
+        if (icon) {
+            icon.className = dark ? "fa-regular fa-sun fa-lg fa-fw" : "fa-regular fa-moon fa-lg fa-fw";
+        }
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    };
+    updateThemeToggleButton(isInDarkMode());
+    document.addEventListener("darkmode", (e) => {
+        updateThemeToggleButton(Boolean(e.detail));
+    });
+    const changskin = document.querySelector("#changskin");
     changskin && changskin.addEventListener("click", function () {
-        document.querySelector(".skin-menu").classList.toggle("show");
-    })
-    close_SkinMenu && close_SkinMenu.addEventListener("click", closeSkinMenu)
+        if (isInDarkMode()) {
+            turnOffDarkMode(true);
+        } else {
+            turnOnDarkMode(true);
+        }
+    });
     scrollHandler();
     /*GT()*/
     const mb_to_top = document.querySelector("#moblieGoTop")

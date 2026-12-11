@@ -48,7 +48,6 @@ export function PE() {
     }
 }
 
-import { turnOnDarkMode, turnOffDarkMode } from './darkmode';
 /**
  * @has-dom-modify
  */
@@ -89,34 +88,10 @@ export function CE() {
     } catch (e) { }
 }
 //#endregion Siren
-export function addSkinMenuListener() {
-    const cached = document.querySelectorAll(".menu-list li");
-    const handler = (e) => {
-        const tagid = e.target.id || e.target.parentElement.id;
-        if (tagid == "dark-bg") {
-            turnOnDarkMode(true)
-        } else if (tagid == "white-bg") {
-            turnOffDarkMode(true)
-        }
-        closeSkinMenu();
-    }
-    for (const e of cached) {
-        e.addEventListener("click", handler);
-    }
-}
 export async function checkCoverBackground() {
     if (!_iro.site_bg_as_cover && !_iro.land_at_home) return//非一体化模式且进入非主页
     if (getCurrentBG()) {//已经加载了封面背景
         return
     }
     changeCoverBG(await getCoverPath())
-}
-export function closeSkinMenu() {
-    document.querySelector(".skin-menu").classList.remove("show");
-    setTimeout(() => {
-        const changeSkin = document.querySelector(".changeSkin-gear")
-        if (changeSkin != null) {
-            changeSkin.style.visibility = "visible";
-        }
-    }, 300);
 }

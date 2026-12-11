@@ -61,7 +61,6 @@ declare namespace _iro {
     const missing_avatars: string
     const missing_images: string
     const loading_ph:string
-    const random_graphs_mts: boolean
     const site_name: string
     const site_url: string
     const code_highlight: "prism" | "hljs" | "custom"

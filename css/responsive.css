@@ -79,10 +79,6 @@
     transition: all .6s ease, transform .5s ease;
   }
 
-  .menu-wrapper {
-    display: none !important;
-  }
-
   .mo-nav-button,
   .mo-toc-button {
     font-size: 16px;

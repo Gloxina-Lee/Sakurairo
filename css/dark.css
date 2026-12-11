@@ -159,7 +159,6 @@ body.dark,
 body.dark input,
 body.dark select,
 body.dark textarea,
-body.dark .skin-menu,
 body.dark .comment .info,
 body.dark .comment-respond .logged-in-as,
 body.dark .comment-respond .logged-in-as a,
@@ -191,7 +190,6 @@ body.dark .mo_toc_panel .user-menu-option a{
 }
 
 /* 合并卡片容器样式 */
-body.dark .skin-menu .row-container .menu-list,
 body.dark .widget-area {
   box-shadow: var(--dark-shadow-normal);
   background: var(--dark-bg-secondary);
@@ -199,7 +197,6 @@ body.dark .widget-area {
 }
 
 /* 合并卡片hover效果 */
-body.dark .skin-menu .row-container .menu-list:hover,
 body.dark .widget-area:hover {
   box-shadow: var(--dark-shadow-hover);
   background: var(--dark-bg-hover);
@@ -231,12 +228,6 @@ body.dark .author_info .avatar::after{
 body.dark h1.page-title {
   border: 1px solid #3B3B3B;
   color: var(--dark-text-primary);
-}
-
-body.dark .menu-list li {
-  box-shadow: var(--dark-shadow-normal);
-  background: var(--dark-bg-hover);
-  border: 1px solid var(--dark-border-color);
 }
 
 body.dark #moblieGoTop,
@@ -281,8 +272,7 @@ body.dark #preload {
 /* 合并主题色交互元素 */
 body.dark .scrollbar,
 body.dark .butterBar-message,
-body.dark .pattern-center:after,
-body.dark .menu-list li:hover {
+body.dark .pattern-center:after {
   background: var(--article-theme-highlight, var(--theme-skin-dark)) !important;
 }
 
