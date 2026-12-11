@@ -81,20 +81,6 @@ $color_2_40 = hex2rgba($color_2, 0.40);
 $color_3_80 = hex2rgba($color_3, 0.80);
 $color_3_40 = hex2rgba($color_3, 0.40);
 
-if(_get('rules')==NULL) {
-	$rules="";
-} else {
-	// 使用原生 strip_tags（此文件无 WP 引导）
-	$rules = strip_tags(urldecode(_get('rules')));
-	// Remove dangerous CSS functions and imports
-	$rules = preg_replace('/@import/i', '/* blocked */', $rules);
-	$rules = preg_replace('/expression\s*\(/i', '/* blocked */', $rules);
-	$rules = preg_replace('/javascript\s*:/i', '/* blocked */', $rules);
-	$rules = preg_replace('/-moz-binding\s*:/i', '/* blocked */', $rules);
-	$rules = preg_replace('/behavior\s*:/i', '/* blocked */', $rules);
-	$rules = preg_replace('/url\s*\(\s*[\'"]?\s*data\s*:/i', '/* blocked */', $rules);
-}
-
 ?>
 
 /* 链接样式 - 合并相似的链接状态规则 */
@@ -899,7 +885,5 @@ div#wp-responsive-toggle a:before{
     background: <?php echo hex2rgba('#FFFFFF', 0.1); ?>;
     box-shadow: 0 0 3px rgba(0,0,0,0.05);
 }
-
-<?php echo $rules; ?>
 
 

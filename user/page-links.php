@@ -198,7 +198,6 @@ span.sitename {
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
-    font-family: <?php echo esc_attr(iro_opt('global_default_font')); ?>;
 }
 
 .submit-link-btn:hover {

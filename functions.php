@@ -535,9 +535,6 @@ function sakura_scripts()
                 "分类" => __("Category", 'sakurairo'),
                 "页面" => __("Page", 'sakurairo'),
                 "评论" => __("Comment", 'sakurairo'),
-                "已暂停..." => __("Paused...", 'sakurairo'),
-                "正在载入视频 ..." => __("Loading Video...", 'sakurairo'),
-                "将从网络加载字体，流量请注意" => __("Downloading fonts, be aware of your data usage.", 'sakurairo'),
                 "您确定要切换私密状态吗？" => __("Are you sure you want to toggle private status?", 'sakurairo')
             )
         );
@@ -851,9 +848,6 @@ function akina_body_classes($classes)
     }
     // 定制中文字体class
     $classes[] = 'chinese-font';
-    /*if(!wp_is_mobile()) {
-    $classes[] = 'serif';
-    }*/
     if (isset($_COOKIE['dark' . iro_opt('cookie_version', '')])) {
         $classes[] = $_COOKIE['dark' . iro_opt('cookie_version', '')] == '1' ? 'dark' : ' ';
     } else {
@@ -1231,22 +1225,23 @@ add_action('admin_footer',function() {
 });
 
 //dashboard scheme
-function dash_scheme($key, $name, $col1, $col2, $col3, $base, $focus, $current, $rules = "") {
-    $hash = 'rules=' . urlencode($rules);
+function dash_scheme($key, $name, $col1, $col2, $col3, $base, $focus, $current) {
+    $params = array();
     if ($col1) {
-        $hash .= '&color_1=' . str_replace("#", "", $col1); 
+        $params['color_1'] = str_replace("#", "", $col1);
     }
     if ($col2) {
-        $hash .= '&color_2=' . str_replace("#", "", $col2);
+        $params['color_2'] = str_replace("#", "", $col2);
     }
     if ($col3) {
-        $hash .= '&color_3=' . str_replace("#", "", $col3); 
+        $params['color_3'] = str_replace("#", "", $col3);
     }
+    $hash = http_build_query($params);
 
     wp_admin_css_color(
         $key,
         $name,
-        get_template_directory_uri() . "/inc/dash-scheme.php?" . $hash,
+        get_template_directory_uri() . "/inc/dash-scheme.php" . ($hash ? "?" . $hash : ""),
         array($col1, $col2, $col3),
         array('base' => $base, 'focus' => $focus, 'current' => $current)
     );
@@ -1261,8 +1256,7 @@ dash_scheme(
     $col3 = iro_opt('admin_emphasize_color'),
     $base = "#FFF",
     $focus = "#FFF",
-    $current = "#FFF",
-    $rules = 'body{background-image:url(' . iro_opt('admin_background') . ');background-attachment:fixed;background-size:cover;}'
+    $current = "#FFF"
 );
 
 // WordPress Custom style @ Admin

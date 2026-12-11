@@ -631,14 +631,6 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id' => 'widget_font',
-        'type' => 'switcher',
-        'title' => __('Widgets Panel Font Switching','sakurairo_csf'),
-        'label' => __('Enabled by default, the Font Switching will be displayed in Widgets Panel','sakurairo_csf'),
-        'default' => true
-      ),
-
-      array(
         'type' => 'subheading',
         'content' => __('Frontend Background','sakurairo_csf'),
       ),
@@ -665,99 +657,6 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id' => 'reception_background',
-        'type' => 'tabbed',
-        'title' => __('Widgets Panel Background Switching(Frontend Background)','sakurairo_csf'),
-        'tabs' => array(
-          array(
-            'title' => __('Default','sakurairo_csf'),
-            'icon' => 'fa fa-television',
-            'fields' => array(
-              array(
-                'id' => 'img1',
-                'type' => 'upload',
-                'title' => __('Image','sakurairo_csf'),
-              ),
-            )
-          ),
-          array(
-            'title' => __('Heart Shaped','sakurairo_csf'),
-            'icon' => 'fa fa-heart-o',
-            'fields' => array(
-              array(
-                'id' => 'heart_shaped',
-                'type' => 'switcher',
-                'title' => __('Switch','sakurairo_csf'),
-              ),
-              array(
-                'id' => 'img2',
-                'type' => 'upload',
-                'title' => __('Image','sakurairo_csf'),
-              ),
-            )
-          ),
-          array(
-            'title' => __('Star Shaped','sakurairo_csf'),
-            'icon' => 'fa fa-star-o',
-            'fields' => array(
-              array(
-                'id' => 'star_shaped',
-                'type' => 'switcher',
-                'title' => __('Switch','sakurairo_csf'),
-              ),
-              array(
-                'id' => 'img3',
-                'type' => 'upload',
-                'title' => __('Image','sakurairo_csf'),
-              ),
-            )
-          ),
-          array(
-            'title' => __('Square Shaped','sakurairo_csf'),
-            'icon' => 'fa fa-delicious',
-            'fields' => array(
-              array(
-                'id' => 'square_shaped',
-                'type' => 'switcher',
-                'title' => __('Switch','sakurairo_csf'),
-              ),
-              array(
-                'id' => 'img4',
-                'type' => 'upload',
-                'title' => __('Image','sakurairo_csf'),
-              ),
-            )
-          ),
-          array(
-            'title' => __('Lemon Shaped','sakurairo_csf'),
-            'icon' => 'fa fa-lemon-o',
-            'fields' => array(
-              array(
-                'id' => 'lemon_shaped',
-                'type' => 'switcher',
-                'title' => __('Switch','sakurairo_csf'),
-              ),
-              array(
-                'id' => 'img5',
-                'type' => 'upload',
-                'title' => __('Image','sakurairo_csf'),
-              ),
-            )
-          ),
-        ),
-        'default'       => array(
-          'heart_shaped'  => true,
-          'star_shaped'  => true,
-          'square_shaped'  => true,
-          'lemon_shaped'  => true,
-          'img2'  => $vision_resource_basepath . 'background/bg1.png',
-          'img3'  => $vision_resource_basepath . 'background/bg2.png',
-          'img4' => $vision_resource_basepath . 'background/bg3.png',
-          'img5' => $vision_resource_basepath . 'background/bg4.png',
-        )
-      ),
-
-      array(
         'id' => 'reception_background_transparency',
         'type' => 'slider',
         'title' => __('Background Transparency in the Frontend','sakurairo_csf'),
@@ -766,28 +665,6 @@ $prefix = 'iro_options';
         'min' => '0.2',
         'max' => '1',
         'default' => '0.8'
-      ),
-
-      array(
-        'type' => 'subheading',
-        'content' => __('Frontend Font','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'global_default_font',
-        'type' => 'text',
-        'title' => __('Global Default Font/Widgets Panel Font Switching A','sakurairo_csf'),
-        'desc' => __('Fill in the font name. For example: Noto Serif SC','sakurairo_csf'),
-        'default' => 'Noto Serif SC'
-      ),
-
-      array(
-        'id' => 'global_font_2',
-        'type' => 'text',
-        'title' => __('Widgets Panel Font Switching B','sakurairo_csf'),
-        'dependency' => array( 'widget_font', '==', 'true', '', 'true' ),
-        'desc' => __('Fill in the font name. For example: Noto Serif SC','sakurairo_csf'),
-        'default' => 'Noto Sans SC'
       ),
 
     )
@@ -849,49 +726,11 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id' => 'footer_upyun',
-        'type' => 'switcher',
-        'title' => __('Footer Upyun League Logo','sakurairo_csf'),
-        'label' => __('Upyun Logo will appear at the end of the page after turning it on','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
         'id'=>'footer_addition',
         'type'     => 'code_editor',
         'sanitize' => false,
         'title' => __('Footer Addition','sakurairo_csf'),
         'desc' => __('Add HTML code at the end of the page. Useful for adding customize JavaScript.','sakurairo_csf'),
-      ),
-
-      array(
-        'type' => 'subheading',
-        'content' => __('Hitokoto','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'footer_yiyan',
-        'type' => 'switcher',
-        'title' => __('Footer Hitokoto','sakurairo_csf'),
-        'label' => __('Hitokoto will appear at the end of the page after turning it on','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'type' => 'content',
-        'dependency' => array( 'footer_yiyan', '==', 'true', '', 'true' ),
-        'content' => __('<h4>Hitokoto API Setup Instructions</h4>'
-        .' <p>Fill in as the example:<code> ["https://v1.hitokoto.cn/", "https://v1.hitokoto.cn/"]</code>, where the first API will be used first and the next ones will be the backup. </p>'
-        .' <p><strong>Official API:</strong> See the <a href="https://developer.hitokoto.cn/sentence/"> documentation</a> for how to use it, and the parameter "return code" should not be anything except JSON. <a href="https://v1.hitokoto.cn/">https://v1.hitokoto.cn/</a></p>','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'yiyan_api',
-        'type' => 'textarea',
-        'title' => __('Hitokoto API address','sakurairo_csf'),
-        'dependency' => array( 'footer_yiyan', '==', 'true', '', 'true' ),
-        'desc' => __('Fill in the address in JavaScript array format','sakurairo_csf'),
-        'default' => '["https://v1.hitokoto.cn/","https://v1.hitokoto.cn/"]'
       ),
 
     )
@@ -1659,67 +1498,6 @@ $prefix = 'iro_options';
         ),
         'dependency' => array( 'cover_switch', '==', 'true', '', 'true' ),
         'default' => 'filter-nothing'
-      ),
-
-      array(
-        'type' => 'subheading',
-        'content' => __('Cover Video','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'cover_video',
-        'type' => 'switcher',
-        'title' => __('Cover Video','sakurairo_csf'),
-        'label' => __('Use a video instead of the images as the cover','sakurairo_csf'),
-        'dependency' => array( 'cover_switch', '==', 'true', '', 'true' ),
-        'default' => false
-      ),
-
-      array(
-        'id' => 'cover_video_loop',
-        'type' => 'switcher',
-        'title' => __('Cover Video Loop','sakurairo_csf'),
-        'dependency' => array(
-                              array( 'cover_video', '==', 'true' ),
-                              array( 'cover_switch', '==', 'true', '', 'true' ),
-                        ),
-        'label' => __('Video will loop automatically when enabled.','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'id' => 'cover_video_live',
-        'type' => 'switcher',
-        'title' => __('Cover Video Auto Resume','sakurairo_csf'),
-        'dependency' => array(
-                              array( 'cover_video', '==', 'true' ),
-                              array( 'cover_switch', '==', 'true', '', 'true' ),
-                        ),
-        'label' => __('Cover Video will resume automatically when coming back to homepage while Pjax enabled.','sakurairo_csf'),
-        'default' => false
-      ),
-
-      array(
-        'id' => 'cover_video_link',
-        'type' => 'text',
-        'title' => __('Cover Video URL Base Path','sakurairo_csf'),
-        'dependency' => array(
-                              array( 'cover_video', '==', 'true' ),
-                              array( 'cover_switch', '==', 'true', '', 'true' ),
-                        ),
-        'validate' => 'iro_validate_optional_url',
-        'desc' => __("Fill in the base path your video located at. For example: https://localhost. Your site's URL is used as default. Please pay attention to the protocol name of the URL.",'sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'cover_video_title',
-        'type' => 'text',
-        'title' => __('Cover Video File Name','sakurairo_csf'),
-        'dependency' => array(
-                              array( 'cover_video', '==', 'true' ),
-                              array( 'cover_switch', '==', 'true', '', 'true' ),
-                        ),
-        'desc' => __('For example: abc.mp4. Multiple videos should be separated by English commas like "abc.mp4,efg.mp4," Random play is on by default.','sakurairo_csf'),
       ),
 
     )
@@ -2783,18 +2561,10 @@ $prefix = 'iro_options';
       ),
 
       array(
-        'id' => 'comment_placeholder_text',
-        'type' => 'text',
-        'title' => __('Custom CommentBox Placeholder','sakurairo_csf'),
-        'desc' => __('When the user does not type any text, they will appear in the comment box.','sakurairo_csf'),
-        'default' => __('To trace the bright moonlight','sakurairo_csf')
-      ),
-
-      array(
         'id' => 'comment_submit_button_text',
         'type' => 'text',
         'title' => __('Custom Submit Button Content','sakurairo_csf'),
-        'default' => __('Submit✈️','sakurairo_csf')
+        'default' => '发送'
       ),
 
       array(
@@ -2948,15 +2718,6 @@ $prefix = 'iro_options';
       array(
         'type' => 'subheading',
         'content' => __('Dashboard','sakurairo_csf'),
-      ),
-
-      array(
-        'id' => 'admin_background',
-        'type' => 'upload',
-        'title' => __('Dashboard Background Image','sakurairo_csf'),
-        'desc' => __('Set your dashboard background image, leave this option blank to show white background','sakurairo_csf'),
-        'library' => 'image',
-        'default' => $vision_resource_basepath . 'series/admin_background.webp'
       ),
 
       array(

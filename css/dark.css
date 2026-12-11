@@ -192,7 +192,6 @@ body.dark .mo_toc_panel .user-menu-option a{
 
 /* 合并卡片容器样式 */
 body.dark .skin-menu .row-container .menu-list,
-body.dark .skin-menu .row-container.font-family-controls,
 body.dark .widget-area {
   box-shadow: var(--dark-shadow-normal);
   background: var(--dark-bg-secondary);
@@ -201,7 +200,6 @@ body.dark .widget-area {
 
 /* 合并卡片hover效果 */
 body.dark .skin-menu .row-container .menu-list:hover,
-body.dark .skin-menu .row-container.font-family-controls:hover,
 body.dark .widget-area:hover {
   box-shadow: var(--dark-shadow-hover);
   background: var(--dark-bg-hover);
@@ -235,18 +233,10 @@ body.dark h1.page-title {
   color: var(--dark-text-primary);
 }
 
-body.dark .font-family-controls button,
 body.dark .menu-list li {
   box-shadow: var(--dark-shadow-normal);
   background: var(--dark-bg-hover);
   border: 1px solid var(--dark-border-color);
-}
-
-body.dark .font-family-controls button.selected {
-  border: 3px solid  var(--article-theme-highlight, var(--theme-skin-dark));
-  transition: all 0.4s ease-in-out;
-  -webkit-transition: all 0.4s ease-in-out;
-  box-shadow: none;
 }
 
 body.dark #moblieGoTop,
@@ -292,8 +282,7 @@ body.dark #preload {
 body.dark .scrollbar,
 body.dark .butterBar-message,
 body.dark .pattern-center:after,
-body.dark .menu-list li:hover,
-body.dark .font-family-controls button:hover {
+body.dark .menu-list li:hover {
   background: var(--article-theme-highlight, var(--theme-skin-dark)) !important;
 }
 

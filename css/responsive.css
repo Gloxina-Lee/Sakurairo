@@ -609,11 +609,6 @@
     background-attachment: scroll;
   }
 
-  #video-container,
-  .loadvideo {
-    display: none;
-  }
-
   /* Footer */
   .site-footer {
     padding: 15px 0;

@@ -94,7 +94,7 @@ if (post_password_required()) {
             // 自定义 HTML 里若含 %（URL 编码、CSS、按钮文案等）会被当成格式符，
             // PHP 8+ 会 ArgumentCountError / ValueError，表现为评论区白屏、预加载卡住。
             $submit_button_html = '<div class="form-submit">
-                                            <input name="submit" type="submit" id="submit" class="submit" value=" ' . esc_attr(iro_opt('comment_submit_button_text')) . ' ">
+                                            <input name="submit" type="submit" id="submit" class="submit" value="' . esc_attr(iro_opt('comment_submit_button_text', '发送')) . '">
                                             ' . wp_nonce_field('sakurairo_ajax_comment', 'sakurairo_comment_nonce', true, false) . '
                                         </div>';
 
@@ -104,10 +104,9 @@ if (post_password_required()) {
                 'title_reply'       => '',
                 'title_reply_to'    => '<div class="graybar"><i class="fa-regular fa-comment"></i>' . __('Leave a Reply to', 'sakurairo') . ' %s</div>',
                 'cancel_reply_link' => __('Cancel Reply', 'sakurairo'),
-                'label_submit'      => esc_attr(iro_opt('comment_submit_button_text')),
+                'label_submit'      => esc_attr(iro_opt('comment_submit_button_text', '发送')),
                 'comment_field'     => '<div class="comment-textarea">
-                                            <textarea placeholder="' . esc_attr(iro_opt('comment_placeholder_text')) . '" name="comment" class="commentbody" id="comment" rows="5" tabindex="4"></textarea>
-                                            <label class="input-label">' . esc_html(iro_opt('comment_placeholder_text')) . '</label>
+                                            <textarea name="comment" class="commentbody" id="comment" rows="5" tabindex="4"></textarea>
                                         </div>',
                 'submit_button'     => str_replace('%', '%%', $submit_button_html),
                 'comment_notes_after'  => '',

@@ -265,13 +265,7 @@ src : url('<?php echo $exter_font['link2']; ?>');
 
 <?php } ?>
 
-.serif{
-font-family:<?=iro_opt('global_default_font'); ?> !important ;
-font-size: <?=iro_opt('global_font_size'); ?>px;
-}
-
 body{
-font-family:<?=iro_opt('global_font_2'); ?> !important;
 font-size: <?=iro_opt('global_font_size'); ?>px;
 }
 
@@ -807,9 +801,6 @@ body{
     background-size:<?=iro_opt(('reception_background_size'),'auto')
 ?>;
 }
-#video-add{
-    background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/add.svg);
-}
 @media (max-width:860px) {
   .headertop.filter-dot::before {
     background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/grid.png);
@@ -821,13 +812,6 @@ body{
 
 .headertop.filter-dot::before {
   background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/dot.gif);
-}
-.loadvideo,.video-play {
-  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/play.svg);
-}
-
-.video-pause {
-  background-image: url(<?=iro_opt('vision_resource_basepath', 'https://cdn.gloxina.com/sakurairo/vision/')?>basic/pause.svg);
 }
 
 #loading-comments {
